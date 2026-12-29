@@ -1,0 +1,22 @@
+name: Teste online
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  partida:
+    strategy:
+      fail-fast: false
+      matrix:
+        plataforma: [vm, chrome]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test_online/online_test.dart --platform ${{ matrix.plataforma }}
