@@ -7,7 +7,10 @@ void main() {
     final last = <String, Map<String, Object?>>{};
     final room = GameRoom(rounds: 3, send: (id, msg) => last[id] = msg);
     room.onMessage('a', {'type': 'join', 'name': 'Ana'});
-    room.next();
+    room.onMessage('a', {'type': 'ready'});
+    expect(last['a']!['type'], 'ready_state'); // sozinho não começa
+    room.onMessage('b', {'type': 'join', 'name': 'Bia'});
+    room.onMessage('b', {'type': 'ready'});
     final facts = last['a']!['facts'] as List;
     final years = {
       for (final card in cards)
@@ -19,6 +22,8 @@ void main() {
       'type': 'answer',
       'order': [for (final f in order) f['id'] as int],
     });
+    expect(last['a']!['type'], 'round'); // ainda falta a Bia
+    room.onMessage('b', {'type': 'answer', 'order': [0, 1, 2, 3, 4, 5]});
     expect(last['a']!['type'], 'result');
     expect(last['a']!['points'], 6);
     room.dispose();

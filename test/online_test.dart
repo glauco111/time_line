@@ -28,7 +28,8 @@ void main() {
     ]);
 
     await Future<void>.delayed(const Duration(seconds: 3));
-    host.next!();
+    host.link.send({'type': 'ready'});
+    guest.link.send({'type': 'ready'});
     await done.timeout(const Duration(seconds: 20),
         onTimeout: () => throw Exception('parou em: $events'));
     await guest.close();

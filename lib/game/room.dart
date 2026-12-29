@@ -11,11 +11,12 @@ class _Player {
   final String name;
   int score = 0;
   List<int>? answer;
+  bool ready = false;
 }
 
 /// Regras do jogo, sem saber nada de rede. Roda no aparelho do anfitrião.
 class GameRoom {
-  GameRoom({required int rounds, required this.send, this.roundSeconds = 90})
+  GameRoom({required int rounds, required this.send, this.roundSeconds = 60})
       : rounds = rounds.clamp(3, 10);
 
   final int rounds;
@@ -37,7 +38,13 @@ class GameRoom {
           return;
         }
         _players.add(_Player(id, '${msg['name']}'));
-        _broadcastLobby();
+        _broadcastReady();
+      case 'ready':
+        final p = _find(id);
+        if (p == null || _playing || _round >= rounds) return;
+        p.ready = true;
+        _broadcastReady();
+        _startIfAllReady();
       case 'answer':
         final p = _find(id);
         final raw = msg['order'];
@@ -54,23 +61,35 @@ class GameRoom {
         final p = _find(id);
         if (p == null) return;
         _players.remove(p);
-        if (_round == 0) _broadcastLobby();
-        if (_players.isNotEmpty) _finishIfAllAnswered();
+        if (_players.isEmpty) return;
+        if (_playing) {
+          _finishIfAllAnswered();
+        } else {
+          _broadcastReady();
+          _startIfAllReady();
+        }
     }
   }
 
-  /// Chamado pelo anfitrião para começar ou avançar.
+  /// O anfitrião encerra a partida depois da última rodada.
   void next() {
-    if (_playing || _players.isEmpty) return;
-    if (_round >= rounds) {
-      _broadcast({'type': 'end', 'ranking': _ranking()});
-      return;
-    }
+    if (_playing || _round < rounds) return;
+    _broadcast({'type': 'end', 'ranking': _ranking()});
+  }
+
+  /// A carta só aparece quando pelo menos dois jogadores e todos estão prontos.
+  void _startIfAllReady() {
+    if (_playing || _round >= rounds) return;
+    if (_players.length >= 2 && _players.every((p) => p.ready)) _startRound();
+  }
+
+  void _startRound() {
     _current = [..._deck[_round]]..shuffle(Random());
     _round++;
     _playing = true;
     for (final p in _players) {
       p.answer = null;
+      p.ready = false;
     }
     _broadcast({
       'type': 'round',
@@ -137,10 +156,11 @@ class GameRoom {
     ];
   }
 
-  void _broadcastLobby() => _broadcast({
-        'type': 'lobby',
-        'rounds': rounds,
-        'players': [for (final p in _players) p.name],
+  void _broadcastReady() => _broadcast({
+        'type': 'ready_state',
+        'players': [
+          for (final p in _players) {'name': p.name, 'ready': p.ready},
+        ],
       });
 
   void _broadcast(Map<String, Object?> msg) {

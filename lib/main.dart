@@ -5,10 +5,13 @@ import 'package:flutter/material.dart';
 import 'net/lan.dart' if (dart.library.js_interop) 'net/lan_stub.dart';
 import 'net/link.dart';
 import 'net/online.dart';
+import 'ui.dart';
 
 void main() => runApp(MaterialApp(
       title: 'Linha do Tempo',
-      theme: ThemeData(colorSchemeSeed: Colors.deepOrange),
+      debugShowCheckedModeBanner: false,
+      theme: appTheme,
+      builder: (context, child) => Background(child: child!),
       home: const HomePage(),
     ));
 
@@ -67,10 +70,10 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Linha do Tempo')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
+      body: SafeArea(
+        child: Page(children: [
+          const Logo(),
+          Panel(children: [
           TextField(
             controller: _name,
             maxLength: 20,
@@ -98,7 +101,8 @@ class _HomePageState extends State<HomePage> {
             onPressed: _busy ? null : () => _enter(create: true),
             child: const Text('Criar sala'),
           ),
-          const Divider(height: 48),
+          ]),
+          Panel(children: [
           TextField(
             controller: _target,
             textCapitalization: TextCapitalization.characters,
@@ -110,7 +114,8 @@ class _HomePageState extends State<HomePage> {
             onPressed: _busy ? null : () => _enter(create: false),
             child: const Text('Entrar na sala'),
           ),
-        ],
+          ]),
+        ]),
       ),
     );
   }
@@ -126,10 +131,13 @@ class GamePage extends StatefulWidget {
 class _GamePageState extends State<GamePage> {
   StreamSubscription<Map<String, dynamic>>? _sub;
   Timer? _ticker;
-  Map<String, dynamic> _msg = {'type': 'lobby', 'players': []};
+  Map<String, dynamic> _msg = {'type': 'lobby'};
+  List<Map<String, dynamic>> _players = [];
   List<Map<String, dynamic>> _facts = [];
   int _left = 0;
+  int _total = 1;
   bool _sent = false;
+  bool _ready = false;
 
   @override
   void initState() {
@@ -139,19 +147,24 @@ class _GamePageState extends State<GamePage> {
 
   void _onMessage(Map<String, dynamic> msg) {
     setState(() {
+      if (msg['type'] == 'ready_state') {
+        _players = List<Map<String, dynamic>>.from(msg['players'] as List);
+        return;
+      }
       _msg = msg;
+      _ticker?.cancel();
+      if (msg['type'] == 'result') _ready = false;
       if (msg['type'] == 'round') {
         _facts = List<Map<String, dynamic>>.from(msg['facts'] as List);
-        _left = msg['seconds'] as int;
+        _left = _total = msg['seconds'] as int;
         _sent = false;
-        _ticker?.cancel();
+        _ready = false;
+        _players = [];
         _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
           setState(() => _left--);
           // Envia um pouco antes do fim para chegar a tempo no anfitrião.
           if (_left <= 2) _confirm();
         });
-      } else {
-        _ticker?.cancel();
       }
     });
   }
@@ -165,6 +178,11 @@ class _GamePageState extends State<GamePage> {
       'order': [for (final f in _facts) f['id'] as int],
     });
     setState(() {});
+  }
+
+  void _setReady() {
+    widget.session.link.send({'type': 'ready'});
+    setState(() => _ready = true);
   }
 
   @override
@@ -181,104 +199,177 @@ class _GamePageState extends State<GamePage> {
         title: Text(switch (_msg['type']) {
           'round' => 'Rodada ${_msg['round']}/${_msg['rounds']}',
           'result' => 'Resultado',
-          'end' => 'Fim de jogo',
-          _ => 'Sala',
+          'end' => 'Fim de jogo!',
+          _ => 'Sala de espera',
         }),
       ),
       body: SafeArea(
         child: switch (_msg['type']) {
           'round' => _round(),
           'result' => _result(),
-          'end' => ListView(children: _ranking()),
-          'error' => Center(child: Text('${_msg['message']}')),
+          'end' => Page(children: [
+              const Icon(Icons.emoji_events, size: 96, color: yellow),
+              Panel(children: _ranking()),
+            ]),
+          'error' => Page(children: [
+              Panel(children: [Text('${_msg['message']}')]),
+            ]),
           _ => _lobby(),
         },
       ),
     );
   }
 
-  Widget _lobby() => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (widget.session.invite != null)
+  Widget _lobby() => Page(children: [
+        if (widget.session.invite != null)
+          Panel(children: [
             SelectableText(widget.session.invite!,
-                style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
-          for (final name in _msg['players'] as List)
-            ListTile(leading: const Icon(Icons.person), title: Text('$name')),
-          if (widget.session.isHost)
-            FilledButton(
-                onPressed: widget.session.next, child: const Text('Começar'))
-          else
-            const Text('Aguardando o anfitrião começar...'),
-        ],
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall),
+          ]),
+        Panel(children: [
+          ..._readyList(),
+          const SizedBox(height: 12),
+          _readyButton('Estou pronto!'),
+          if (_players.length < 2)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Chame pelo menos mais um jogador.',
+                  textAlign: TextAlign.center),
+            ),
+        ]),
+      ]);
+
+  List<Widget> _readyList() => [
+        for (final (i, p) in _players.indexed)
+          ListTile(
+            leading: Badge0(label: '${p['name']}', color: colorFor(i)),
+            title: Text('${p['name']}'),
+            trailing: Icon(
+              p['ready'] == true ? Icons.check_circle : Icons.hourglass_top,
+              color: p['ready'] == true ? green : orange,
+            ),
+          ),
+      ];
+
+  Widget _readyButton(String label) => FilledButton.icon(
+        onPressed: _ready ? null : _setReady,
+        icon: Icon(_ready ? Icons.hourglass_top : Icons.rocket_launch),
+        label: Text(_ready ? 'Aguardando os outros...' : label),
       );
 
-  Widget _round() => Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(_sent
-                ? 'Resposta enviada. Aguardando os outros...'
-                : 'Mais antigo em cima, mais recente embaixo. ${_left}s'),
-          ),
-          Expanded(
-            child: AbsorbPointer(
-              absorbing: _sent,
-              child: ReorderableListView(
-                onReorder: (from, to) => setState(() {
-                  if (to > from) to--;
-                  _facts.insert(to, _facts.removeAt(from));
-                }),
-                children: [
-                  for (final f in _facts)
-                    Card(
-                      key: ValueKey(f['id']),
-                      child: ListTile(title: Text('${f['text']}')),
-                    ),
-                ],
+  Widget _round() => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(children: [
+            Countdown(left: _left < 0 ? 0 : _left, total: _total),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                _sent
+                    ? 'Resposta enviada! Aguardando os outros...'
+                    : 'Arraste: mais antigo em cima, mais recente embaixo',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton(
-                onPressed: _sent ? null : _confirm,
-                child: const Text('Confirmar')),
-          ),
-        ],
+            Expanded(
+              child: AbsorbPointer(
+                absorbing: _sent,
+                child: ReorderableListView(
+                  padding: const EdgeInsets.all(8),
+                  buildDefaultDragHandles: false,
+                  onReorder: (from, to) => setState(() {
+                    if (to > from) to--;
+                    _facts.insert(to, _facts.removeAt(from));
+                  }),
+                  children: [
+                    for (final (i, f) in _facts.indexed)
+                      ReorderableDragStartListener(
+                        key: ValueKey(f['id']),
+                        index: i,
+                        child: FactCard(
+                          position: i + 1,
+                          text: '${f['text']}',
+                          color: colorFor(f['id'] as int),
+                          trailing: const Icon(Icons.drag_indicator,
+                              color: Colors.white),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _sent ? null : _confirm,
+                  icon: const Icon(Icons.check),
+                  label: const Text('Confirmar'),
+                ),
+              ),
+            ),
+          ]),
+        ),
       );
 
-  Widget _result() => ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          Text('Você fez ${_msg['points']} ponto(s)',
-              style: Theme.of(context).textTheme.titleLarge),
-          for (final f in _msg['correct'] as List)
-            ListTile(
-              dense: true,
-              leading: Text((f['year'] as int) < 0
-                  ? '${-(f['year'] as int)} a.C.'
-                  : '${f['year']}'),
-              title: Text('${f['text']}'),
-            ),
-          const Divider(),
-          ..._ranking(),
-          if (widget.session.isHost)
-            FilledButton(
-              onPressed: widget.session.next,
-              child: Text(
-                  _msg['last'] == true ? 'Ver placar final' : 'Próxima rodada'),
-            ),
-        ],
-      );
+  Widget _result() {
+    final correct = _msg['correct'] as List;
+    return Page(children: [
+      Text('Você fez ${_msg['points']} ponto(s)!',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 28, fontWeight: FontWeight.w900, color: yellow)),
+      for (final (i, f) in correct.indexed)
+        FactCard(
+          position: i + 1,
+          text: '${_year(f['year'] as int)} · ${f['text']}',
+          // Verde se você colocou este fato na posição certa.
+          color: _hit(i, f['text']) ? green : red,
+          trailing: Icon(_hit(i, f['text']) ? Icons.check_circle : Icons.cancel,
+              color: Colors.white),
+        ),
+      Panel(children: [
+        ..._ranking(),
+        const SizedBox(height: 12),
+        if (_msg['last'] != true) ...[
+          ..._readyList(),
+          _readyButton('Pronto para a próxima!'),
+        ] else if (widget.session.isHost)
+          FilledButton.icon(
+            onPressed: widget.session.next,
+            icon: const Icon(Icons.emoji_events),
+            label: const Text('Ver placar final'),
+          )
+        else
+          const Text('Aguardando o placar final...'),
+      ]),
+    ]);
+  }
+
+  bool _hit(int i, Object? text) => i < _facts.length && _facts[i]['text'] == text;
+
+  String _year(int year) => year < 0 ? '${-year} a.C.' : '$year';
 
   List<Widget> _ranking() => [
         for (final (i, p) in (_msg['ranking'] as List).indexed)
           ListTile(
-            leading: Text('${i + 1}º'),
-            title: Text('${p['name']}'),
-            trailing: Text('${p['score']} pts'),
+            leading: Icon(Icons.military_tech,
+                size: 32,
+                color: i == 0
+                    ? yellow
+                    : i == 1
+                        ? Colors.blueGrey
+                        : i == 2
+                            ? Colors.brown
+                            : Colors.grey.shade300),
+            title: Text('${i + 1}º ${p['name']}'),
+            trailing: Text('${p['score']} pts',
+                style: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.bold)),
           ),
       ];
 }
