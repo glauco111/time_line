@@ -32,6 +32,13 @@ jobs:
           # Nome exibido no celular e na aba do navegador
           sed -i 's|linha_do_tempo|Quem Veio Primeiro?|g' web/index.html web/manifest.json
           sed -i 's|android:label="linha_do_tempo"|android:label="Quem Veio Primeiro?"|' android/app/src/main/AndroidManifest.xml
+          # Descrição e prévia do link (LinkedIn, WhatsApp)
+          DESC='Jogo multiplayer: crie uma sala, chame os amigos e coloque fatos históricos em ordem.'
+          sed -i "s|A new Flutter project\.|$DESC|g" web/index.html web/manifest.json
+          OG='<meta property="og:type" content="website"><meta property="og:url" content="https://quemveioprimeiro.com.br/"><meta property="og:title" content="Quem Veio Primeiro?"><meta property="og:image" content="https://quemveioprimeiro.com.br/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
+          sed -i "s|</head>|$OG<meta property=\"og:description\" content=\"$DESC\">\n</head>|" web/index.html
+          grep -q 'og:image' web/index.html
+          ! grep -q 'A new Flutter project' web/index.html web/manifest.json
           # Contagem de visitas (Cloudflare Web Analytics, sem cookies)
           sed -i 's|</body>|<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\x27{"token": "71a85ec607c14bbbaa0be2744050275c"}\x27></script>\n</body>|' web/index.html
           grep -q 'data-cf-beacon' web/index.html
