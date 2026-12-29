@@ -1,0 +1,258 @@
+8.8s Ana enviou error
+9.2s Ana enviou leave
+10.3s Ana enviou join
+10.4s Ana recebeu join
+10.4s Ana enviou ready_state 0
+10.4s Ana enviou ready_state 0
+10.4s Ana recebeu ready_state 0
+10.5s Ana recebeu ready_state 0
+14.8s Bruno enviou leave
+15.9s Bruno enviou join
+15.9s Ana recebeu join
+15.9s Ana enviou error
+16.0s Bruno recebeu error
+16.0s Bruno enviou leave
+16.0s Ana recebeu leave
+16.0s Bruno conexão fechada
+20.7s Bruno enviou leave
+21.7s Bruno enviou join
+21.8s Ana recebeu join
+21.8s Ana enviou ready_state 0
+21.8s Ana enviou ready_state 0
+21.8s Ana recebeu ready_state 0
+21.8s Bruno recebeu ready_state 0
+21.9s Bruno recebeu ready_state 0
+26.5s Carla enviou leave
+27.6s Carla enviou join
+27.7s Ana recebeu join
+27.7s Ana enviou ready_state 0
+27.7s Ana enviou ready_state 0
+27.8s Ana recebeu ready_state 0
+27.8s Bruno recebeu ready_state 0
+27.8s Carla recebeu ready_state 0
+27.8s Carla recebeu ready_state 0
+32.4s Diego enviou leave
+33.5s Diego enviou join
+33.7s Ana recebeu join
+33.7s Ana enviou ready_state 0
+33.7s Ana enviou ready_state 0
+33.7s Ana recebeu ready_state 0
+33.7s Bruno recebeu ready_state 0
+33.8s Carla recebeu ready_state 0
+33.8s Diego recebeu ready_state 0
+33.8s Diego recebeu ready_state 0
+38.2s Elisa enviou leave
+39.3s Elisa enviou join
+39.4s Ana recebeu join
+39.4s Ana enviou ready_state 0
+39.4s Ana enviou ready_state 0
+39.4s Elisa recebeu ready_state 0
+39.4s Ana recebeu ready_state 0
+39.4s Bruno recebeu ready_state 0
+39.5s Elisa recebeu ready_state 0
+39.5s Carla recebeu ready_state 0
+39.5s Diego recebeu ready_state 0
+41.7s Ana enviou ready
+41.7s Bruno enviou ready
+41.8s Carla enviou ready
+41.8s Diego enviou ready
+41.8s Elisa enviou ready
+41.8s Ana recebeu ready
+41.8s Ana enviou ready_state 1
+41.8s Ana recebeu ready
+41.8s Ana enviou ready_state 2
+41.9s Bruno recebeu ready_state 1
+41.9s Bruno recebeu ready_state 2
+41.9s Ana recebeu ready
+41.9s Ana enviou ready_state 3
+41.9s Ana recebeu ready_state 1
+41.9s Ana recebeu ready
+41.9s Ana enviou ready_state 4
+41.9s Ana recebeu ready
+41.9s Ana enviou ready_state 5
+41.9s Ana enviou round
+41.9s Ana recebeu ready_state 2
+42.0s Bruno recebeu ready_state 3
+42.0s Elisa recebeu ready_state 1
+42.0s Elisa recebeu ready_state 2
+42.0s Carla recebeu ready_state 1
+42.0s Diego recebeu ready_state 1
+42.1s Ana recebeu ready_state 3
+42.1s Bruno recebeu ready_state 4
+42.1s Bruno recebeu ready_state 5
+42.1s Bruno recebeu round
+42.1s Elisa recebeu ready_state 3
+42.1s Elisa recebeu ready_state 4
+42.1s Elisa recebeu ready_state 5
+42.1s Elisa recebeu round
+42.1s Carla recebeu ready_state 2
+42.1s Diego recebeu ready_state 2
+42.2s Ana recebeu ready_state 4
+42.2s Ana recebeu ready_state 5
+42.2s Ana recebeu round
+42.2s Carla recebeu ready_state 3
+42.2s Carla recebeu ready_state 4
+42.2s Carla recebeu ready_state 5
+42.2s Carla recebeu round
+42.3s Diego recebeu ready_state 3
+42.3s Diego recebeu ready_state 4
+42.3s Diego recebeu ready_state 5
+42.3s Diego recebeu round
+54.2s Ana enviou answer
+54.3s Ana recebeu answer
+65.5s Bruno enviou answer
+65.5s Ana recebeu answer
+71.6s Carla enviou answer
+71.6s Diego enviou answer
+71.7s Ana recebeu answer
+71.8s Ana recebeu answer
+100.1s Elisa enviou answer
+100.1s Ana recebeu answer
+100.1s Ana enviou result
+100.1s Ana enviou result
+100.1s Ana enviou result
+100.1s Ana enviou result
+100.1s Ana enviou result
+100.2s Ana recebeu result
+100.2s Bruno recebeu result
+100.2s Elisa recebeu result
+100.3s Carla recebeu result
+100.3s Diego recebeu result
+103.3s Ana enviou ready
+103.4s Bruno enviou ready
+103.4s Carla enviou ready
+103.4s Diego enviou ready
+103.4s Elisa enviou ready
+103.5s Ana recebeu ready
+103.5s Ana enviou ready_state 1
+103.5s Bruno recebeu ready_state 1
+103.6s Ana recebeu ready
+103.6s Ana enviou ready_state 2
+103.6s Ana recebeu ready_state 1
+103.6s Elisa recebeu ready_state 1
+103.7s Bruno recebeu ready_state 2
+103.7s Carla recebeu ready_state 1
+103.7s Ana recebeu ready
+103.7s Ana enviou ready_state 3
+103.7s Ana recebeu ready
+103.7s Ana enviou ready_state 4
+103.7s Ana recebeu ready
+103.7s Ana enviou ready_state 5
+103.7s Ana enviou round
+103.7s Ana recebeu ready_state 2
+103.7s Diego recebeu ready_state 1
+103.8s Elisa recebeu ready_state 2
+103.8s Bruno recebeu ready_state 3
+103.8s Carla recebeu ready_state 2
+103.8s Ana recebeu ready_state 3
+103.9s Diego recebeu ready_state 2
+103.9s Elisa recebeu ready_state 3
+103.9s Bruno recebeu ready_state 4
+103.9s Bruno recebeu ready_state 5
+103.9s Bruno recebeu round
+103.9s Carla recebeu ready_state 3
+104.0s Ana recebeu ready_state 4
+104.0s Ana recebeu ready_state 5
+104.0s Ana recebeu round
+104.0s Diego recebeu ready_state 3
+104.0s Diego recebeu ready_state 4
+104.0s Diego recebeu ready_state 5
+104.0s Diego recebeu round
+104.0s Elisa recebeu ready_state 4
+104.0s Elisa recebeu ready_state 5
+104.0s Elisa recebeu round
+104.1s Carla recebeu ready_state 4
+104.1s Carla recebeu ready_state 5
+104.1s Carla recebeu round
+115.5s Ana enviou answer
+115.6s Ana recebeu answer
+130.9s Bruno enviou answer
+131.0s Ana recebeu answer
+141.4s Carla enviou answer
+141.4s Diego enviou answer
+141.5s Ana recebeu answer
+141.5s Ana recebeu answer
+149.6s Elisa enviou answer
+149.6s Ana recebeu answer
+149.6s Ana enviou result
+149.6s Ana enviou result
+149.6s Ana enviou result
+149.6s Ana enviou result
+149.6s Ana enviou result
+149.7s Ana recebeu result
+149.7s Bruno recebeu result
+149.7s Elisa recebeu result
+149.7s Carla recebeu result
+149.8s Diego recebeu result
+153.1s Ana enviou ready
+153.1s Bruno enviou ready
+153.1s Carla enviou ready
+153.1s Ana recebeu ready
+153.1s Ana enviou ready_state 1
+153.1s Diego enviou ready
+153.2s Ana recebeu ready
+153.2s Ana enviou ready_state 2
+153.2s Ana recebeu ready_state 1
+153.2s Elisa enviou ready
+153.3s Ana recebeu ready_state 2
+153.3s Ana recebeu ready
+153.3s Ana enviou ready_state 3
+153.3s Ana recebeu ready
+153.3s Ana enviou ready_state 4
+153.3s Ana recebeu ready
+153.3s Ana enviou ready_state 5
+153.3s Ana enviou round
+153.3s Elisa recebeu ready_state 1
+153.4s Diego recebeu ready_state 1
+153.4s Bruno recebeu ready_state 1
+153.4s Bruno recebeu ready_state 2
+153.4s Carla recebeu ready_state 1
+153.4s Ana recebeu ready_state 3
+153.5s Elisa recebeu ready_state 2
+153.5s Diego recebeu ready_state 2
+153.5s Bruno recebeu ready_state 3
+153.5s Bruno recebeu ready_state 4
+153.5s Bruno recebeu ready_state 5
+153.5s Bruno recebeu round
+153.6s Carla recebeu ready_state 2
+153.6s Ana recebeu ready_state 4
+153.6s Ana recebeu ready_state 5
+153.6s Ana recebeu round
+153.6s Elisa recebeu ready_state 3
+153.6s Elisa recebeu ready_state 4
+153.6s Elisa recebeu ready_state 5
+153.6s Elisa recebeu round
+153.6s Diego recebeu ready_state 3
+153.7s Diego recebeu ready_state 4
+153.7s Diego recebeu ready_state 5
+153.7s Diego recebeu round
+153.7s Carla recebeu ready_state 3
+153.7s Carla recebeu ready_state 4
+153.7s Carla recebeu ready_state 5
+153.7s Carla recebeu round
+165.1s Ana enviou answer
+165.2s Ana recebeu answer
+180.5s Bruno enviou answer
+180.6s Ana recebeu answer
+190.6s Carla enviou answer
+190.6s Diego enviou answer
+190.7s Ana recebeu answer
+190.8s Ana recebeu answer
+197.2s Elisa enviou answer
+197.2s Ana recebeu answer
+197.2s Ana enviou result
+197.2s Ana enviou result
+197.2s Ana enviou result
+197.2s Ana enviou result
+197.2s Ana enviou result
+197.3s Ana recebeu result
+197.3s Bruno recebeu result
+197.3s Elisa recebeu result
+197.4s Carla recebeu result
+197.4s Diego recebeu result
+200.6s Ana enviou end
+200.6s Elisa recebeu end
+200.6s Bruno recebeu end
+200.6s Ana recebeu end
+200.7s Carla recebeu end
+200.7s Diego recebeu end

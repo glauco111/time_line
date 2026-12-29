@@ -1,0 +1,64 @@
+OK    anfitrião escolheu 3 rodadas
+     sala WC4NP
+OK    apelido repetido recusado na própria tela inicial
+OK    5 jogadores na sala
+OK    rodada 1: mesma carta com 6 fatos para os 5
+OK    tela 375x550: 6 de 6 fatos visíveis
+OK    tela 320x480: 6 de 6 fatos visíveis
+OK    rodada 1: Ana arrastou os fatos
+OK    rodada 1: Bruno arrastou os fatos
+OK    rodada 1: Carla arrastou os fatos
+OK    rodada 1: Elisa arrastou os fatos
+     esperando o tempo acabar para a Elisa...
+OK    rodada 1: Ana esperava 6 ponto(s), viu 6
+OK    rodada 1: Bruno esperava 6 ponto(s), viu 6
+OK    rodada 1: Carla esperava 4 ponto(s), viu 4
+OK    rodada 1: Diego esperava 3 ponto(s), viu 3
+OK    rodada 1: Elisa esperava 0 ponto(s), viu 0
+OK    rodada 2: mesma carta com 6 fatos para os 5
+OK    rodada 2: Ana arrastou os fatos
+OK    rodada 2: Bruno arrastou os fatos
+OK    rodada 2: Carla arrastou os fatos
+OK    rodada 2: Elisa arrastou os fatos
+OK    rodada 2: Ana esperava 6 ponto(s), viu 6
+OK    rodada 2: Bruno esperava 6 ponto(s), viu 6
+OK    rodada 2: Carla esperava 4 ponto(s), viu 4
+OK    rodada 2: Diego esperava 0 ponto(s), viu 0
+OK    rodada 2: Elisa esperava 0 ponto(s), viu 0
+OK    rodada 3: mesma carta com 6 fatos para os 5
+OK    rodada 3: Ana arrastou os fatos
+OK    rodada 3: Bruno arrastou os fatos
+OK    rodada 3: Carla arrastou os fatos
+OK    rodada 3: Elisa arrastou os fatos
+OK    rodada 3: Ana esperava 6 ponto(s), viu 6
+OK    rodada 3: Bruno esperava 6 ponto(s), viu 6
+OK    rodada 3: Carla esperava 4 ponto(s), viu 4
+OK    rodada 3: Diego esperava 3 ponto(s), viu 3
+OK    rodada 3: Elisa esperava 0 ponto(s), viu 0
+     pontos esperados: {"Ana":18,"Bruno":18,"Carla":12,"Diego":6,"Elisa":0}
+     placar: 1º Ana (35,1s), 2º Bruno (77,3s), 3º Carla (103,6s), 4º Diego (103,7s), 5º Elisa (147,1s)
+     tela final: Back | B
+Bruno
+2º
+18 pts
+A
+Ana
+1º
+18 pts
+C
+Carla
+3º
+12 pts | 1º Ana
+Tempo total: 35,1s
+18 pts | 2º Bruno
+Tempo total: 77,3s
+18 pts | 3º Carla
+Tempo total: 103,6s
+12 pts | 4º Diego
+Tempo total: 103,7s
+6 pts | 5º Elisa
+Tempo total: 147,1s
+0 pts | Voltar ao início
+OK    placar final igual para os 5
+OK    empate decidido pelo tempo (Ana na frente do Bruno)
+0 falha(s)
