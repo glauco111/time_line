@@ -23,11 +23,17 @@ jobs:
           cache: true
       - name: Criar a pasta Android
         run: |
-          flutter create . --platforms=android --org br.com.glauco
+          flutter create . --platforms=android,web --org br.com.glauco
           rm -f test/widget_test.dart
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build web --release --base-href /time_line/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web
       - run: flutter build apk --release
       - name: Publicar o APK
         env:

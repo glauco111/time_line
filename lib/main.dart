@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import 'client.dart';
-import 'server.dart';
+import 'net/lan.dart' if (dart.library.js_interop) 'net/lan_stub.dart';
+import 'net/link.dart';
+import 'net/online.dart';
 
 void main() => runApp(MaterialApp(
       title: 'Linha do Tempo',
@@ -20,48 +20,40 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _name = TextEditingController();
-  final _host = TextEditingController();
+  final _target = TextEditingController();
+  bool _lan = false;
   int _rounds = 5;
   bool _busy = false;
 
   @override
   void dispose() {
     _name.dispose();
-    _host.dispose();
+    _target.dispose();
     super.dispose();
   }
 
   Future<void> _enter({required bool create}) async {
     final name = _name.text.trim();
-    if (name.isEmpty || (!create && _host.text.trim().isEmpty)) {
-      _warn('Preencha o apelido (e o IP para entrar).');
+    final target = _target.text.trim();
+    if (name.isEmpty || (!create && target.isEmpty)) {
+      _warn('Preencha o apelido (e o código para entrar).');
       return;
     }
     setState(() => _busy = true);
-    GameServer? server;
-    final client = GameClient();
+    Session? session;
     try {
-      var ips = <String>[];
-      if (create) {
-        server = GameServer(rounds: _rounds);
-        await server.start();
-        final interfaces =
-            await NetworkInterface.list(type: InternetAddressType.IPv4);
-        ips = [for (final i in interfaces) ...i.addresses.map((a) => a.address)];
-      }
-      await client.connect(create ? '127.0.0.1' : _host.text.trim(), name);
+      session = create
+          ? await (_lan ? hostLan(_rounds, name) : hostOnline(_rounds, name))
+          : await (_lan ? joinLan(target, name) : joinOnline(target, name));
       if (!mounted) return;
       await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => GamePage(client: client, server: server, ips: ips),
-        ),
+        MaterialPageRoute(builder: (_) => GamePage(session: session!)),
       );
     } catch (e) {
       _warn('Não foi possível conectar: $e');
     } finally {
-      client.dispose();
-      await server?.stop();
+      await session?.close();
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -84,6 +76,15 @@ class _HomePageState extends State<HomePage> {
             maxLength: 20,
             decoration: const InputDecoration(labelText: 'Seu apelido'),
           ),
+          if (lanSupported)
+            SwitchListTile(
+              title: const Text('Jogar na rede local (sem internet)'),
+              value: _lan,
+              onChanged: (v) => setState(() {
+                _lan = v;
+                _target.clear();
+              }),
+            ),
           Text('Rodadas: $_rounds'),
           Slider(
             value: _rounds.toDouble(),
@@ -99,9 +100,10 @@ class _HomePageState extends State<HomePage> {
           ),
           const Divider(height: 48),
           TextField(
-            controller: _host,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'IP da sala'),
+            controller: _target,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(
+                labelText: _lan ? 'IP da sala' : 'Código da sala'),
           ),
           const SizedBox(height: 12),
           OutlinedButton(
@@ -115,11 +117,8 @@ class _HomePageState extends State<HomePage> {
 }
 
 class GamePage extends StatefulWidget {
-  const GamePage(
-      {super.key, required this.client, this.server, required this.ips});
-  final GameClient client;
-  final GameServer? server;
-  final List<String> ips;
+  const GamePage({super.key, required this.session});
+  final Session session;
   @override
   State<GamePage> createState() => _GamePageState();
 }
@@ -135,7 +134,7 @@ class _GamePageState extends State<GamePage> {
   @override
   void initState() {
     super.initState();
-    _sub = widget.client.messages.listen(_onMessage);
+    _sub = widget.session.link.messages.listen(_onMessage);
   }
 
   void _onMessage(Map<String, dynamic> msg) {
@@ -161,7 +160,10 @@ class _GamePageState extends State<GamePage> {
     if (_sent) return;
     _sent = true;
     _ticker?.cancel();
-    widget.client.answer([for (final f in _facts) f['id'] as int]);
+    widget.session.link.send({
+      'type': 'answer',
+      'order': [for (final f in _facts) f['id'] as int],
+    });
     setState(() {});
   }
 
@@ -198,15 +200,15 @@ class _GamePageState extends State<GamePage> {
   Widget _lobby() => ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (widget.server != null)
-            SelectableText(
-                'IP da sala (use o da rede Wi-Fi):\n${widget.ips.join('\n')}'),
+          if (widget.session.invite != null)
+            SelectableText(widget.session.invite!,
+                style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           for (final name in _msg['players'] as List)
             ListTile(leading: const Icon(Icons.person), title: Text('$name')),
-          if (widget.server != null)
+          if (widget.session.isHost)
             FilledButton(
-                onPressed: widget.server!.next, child: const Text('Começar'))
+                onPressed: widget.session.next, child: const Text('Começar'))
           else
             const Text('Aguardando o anfitrião começar...'),
         ],
@@ -262,9 +264,9 @@ class _GamePageState extends State<GamePage> {
             ),
           const Divider(),
           ..._ranking(),
-          if (widget.server != null)
+          if (widget.session.isHost)
             FilledButton(
-              onPressed: widget.server!.next,
+              onPressed: widget.session.next,
               child: Text(
                   _msg['last'] == true ? 'Ver placar final' : 'Próxima rodada'),
             ),
