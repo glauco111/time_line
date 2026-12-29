@@ -38,9 +38,9 @@ const click = async (p, s) => { const n = await waitFor(p, has(s), s); await p.m
 async function type(p, label, value) {
   const input = p.locator(`input[aria-label*="${label}"]`);
   const focus = {
+    foco: async () => { await input.focus(); },
     toque: async (n) => { await p.mouse.click(n.x, n.y, { delay: 150 }); },
     elemento: async () => { await input.click({ force: true, delay: 150 }); },
-    foco: async () => { await input.focus(); },
     preencher: async () => { await input.fill(value); },
     teclado: async () => { await p.mouse.click(5, 5); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); },
   };
@@ -98,11 +98,26 @@ async function arrange(p, wanted) {
 const browser = await chromium.launch({ args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
 const names = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa'];
 const players = [];
+const traffic = [];
+const started = Date.now();
 try {
   for (const nick of names) {
     const context = await browser.newContext({ viewport: { width: 420, height: 1200 }, locale: 'pt-BR' });
     const p = await context.newPage();
     p.nick = nick;
+    // Registro do que cada navegador manda e recebe pelo servidor.
+    p.on('websocket', (ws) => {
+      const note = (dir) => ({ payload }) => {
+        const text = Buffer.from(payload).toString('utf8');
+        for (const m of text.matchAll(/"type":"(\w+)"/g)) {
+          const ready = m[1] === 'ready_state' ? ` ${(text.match(/"ready":true/g) || []).length}` : '';
+          traffic.push(`${((Date.now() - started) / 1000).toFixed(1)}s ${nick} ${dir} ${m[1]}${ready}`);
+        }
+      };
+      ws.on('framesent', note('enviou'));
+      ws.on('framereceived', note('recebeu'));
+      ws.on('close', () => traffic.push(`${((Date.now() - started) / 1000).toFixed(1)}s ${nick} conexão fechada`));
+    });
     p.on('pageerror', (e) => check(false, `erro de página (${nick}): ${e.message}`));
     await p.goto(URL);
     await p.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 60000 });
@@ -198,6 +213,7 @@ try {
   for (const p of players) await shot(p, `erro-${p.nick}`).catch(() => {});
 } finally {
   say(`${failed} falha(s)`);
+  fs.writeFileSync(`${OUT}/rede.txt`, traffic.join('\n') + '\n');
   fs.writeFileSync(`${OUT}/log.txt`, log.join('\n') + '\n');
   await browser.close();
   process.exit(failed ? 1 : 0);

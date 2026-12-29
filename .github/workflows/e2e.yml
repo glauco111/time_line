@@ -23,6 +23,6 @@ jobs:
           git rm -rqf .
           rm -rf node_modules resultado
           cp /tmp/resultado/* .
-          git add log.txt *.png
+          git add *.txt *.png
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Resultado do teste com 5 jogadores"
           git push -f origin resultados-e2e
