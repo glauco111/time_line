@@ -32,6 +32,9 @@ jobs:
           # Nome exibido no celular e na aba do navegador
           sed -i 's|linha_do_tempo|Quem Veio Primeiro?|g' web/index.html web/manifest.json
           sed -i 's|android:label="linha_do_tempo"|android:label="Quem Veio Primeiro?"|' android/app/src/main/AndroidManifest.xml
+          # Contagem de visitas (Cloudflare Web Analytics, sem cookies)
+          sed -i 's|</body>|<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\x27{"token": "71a85ec607c14bbbaa0be2744050275c"}\x27></script>\n</body>|' web/index.html
+          grep -q 'data-cf-beacon' web/index.html
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
