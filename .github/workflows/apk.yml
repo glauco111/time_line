@@ -30,9 +30,8 @@ jobs:
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
       - run: flutter build web --release --base-href /time_line/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-pages-artifact@v3
         with:
-          name: web
           path: build/web
       - run: flutter build apk --release
       - name: Publicar o APK
@@ -42,3 +41,17 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk linha-do-tempo.apk
           gh release create "build-${{ github.run_number }}" linha-do-tempo.apk \
             --title "APK de teste ${{ github.run_number }}" --notes "Build de teste."
+
+  web:
+    needs: apk
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
