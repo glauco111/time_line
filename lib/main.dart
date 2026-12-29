@@ -73,6 +73,14 @@ class _HomePageState extends State<HomePage> {
       body: SafeArea(
         child: Screen(children: [
           const Logo(),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => showHelp(context),
+              style: TextButton.styleFrom(foregroundColor: yellow),
+              icon: const Icon(Icons.help_outline),
+              label: const Text('Como jogar'),
+            ),
+          ),
           Panel(children: [
           TextField(
             controller: _name,
@@ -137,6 +145,7 @@ class _GamePageState extends State<GamePage> {
   int _left = 0;
   int _total = 1;
   bool _sent = false;
+  final _clock = Stopwatch();
   bool _ready = false;
 
   @override
@@ -160,6 +169,9 @@ class _GamePageState extends State<GamePage> {
         _sent = false;
         _ready = false;
         _players = [];
+        _clock
+          ..reset()
+          ..start();
         _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
           setState(() => _left--);
           // Envia um pouco antes do fim para chegar a tempo no anfitrião.
@@ -176,6 +188,7 @@ class _GamePageState extends State<GamePage> {
     widget.session.link.send({
       'type': 'answer',
       'order': [for (final f in _facts) f['id'] as int],
+      'ms': _clock.elapsedMilliseconds,
     });
     setState(() {});
   }
@@ -384,6 +397,7 @@ class _GamePageState extends State<GamePage> {
                             ? Colors.brown
                             : Colors.grey.shade300),
             title: Text('${i + 1}º ${p['name']}'),
+            subtitle: Text('Tempo total: ${formatTime(p['time'])}'),
             trailing: Text('${p['score']} pts',
                 style: const TextStyle(
                     fontSize: 18, fontWeight: FontWeight.bold)),

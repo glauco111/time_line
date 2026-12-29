@@ -10,6 +10,10 @@ class _Player {
   final String id;
   final String name;
   int score = 0;
+
+  /// Soma do tempo de resposta, para desempate.
+  int timeMs = 0;
+  int? answerMs;
   List<int>? answer;
   bool ready = false;
 }
@@ -28,6 +32,7 @@ class GameRoom {
   int _round = 0;
   bool _playing = false;
   Timer? _timer;
+  final _clock = Stopwatch();
 
   void onMessage(String id, Map<String, dynamic> msg) {
     switch (msg['type']) {
@@ -65,6 +70,11 @@ class GameRoom {
           return;
         }
         p.answer = order;
+        // O tempo medido no aparelho do jogador não sofre com a internet
+        // lenta. Sem ele, vale o tempo visto pelo anfitrião.
+        final ms = msg['ms'];
+        p.answerMs = (ms is int ? ms : _clock.elapsedMilliseconds)
+            .clamp(0, roundSeconds * 1000);
         _finishIfAllAnswered();
       case 'leave':
         final p = _find(id);
@@ -98,6 +108,7 @@ class GameRoom {
     _playing = true;
     for (final p in _players) {
       p.answer = null;
+      p.answerMs = null;
       p.ready = false;
     }
     _broadcast({
@@ -110,6 +121,9 @@ class GameRoom {
           {'id': i, 'text': _current[i].text},
       ],
     });
+    _clock
+      ..reset()
+      ..start();
     _timer = Timer(Duration(seconds: roundSeconds), _finishRound);
   }
 
@@ -150,6 +164,8 @@ class GameRoom {
       }
       points[p.id] = hits;
       p.score += hits;
+      // Quem não respondeu leva o tempo cheio.
+      p.timeMs += p.answerMs ?? roundSeconds * 1000;
     }
     for (final p in _players) {
       send(p.id, {
@@ -166,9 +182,14 @@ class GameRoom {
   }
 
   List<Map<String, Object>> _ranking() {
-    final list = [..._players]..sort((a, b) => b.score.compareTo(a.score));
+    // Mais pontos primeiro; no empate, menos tempo total.
+    final list = [..._players]
+      ..sort((a, b) => a.score != b.score
+          ? b.score.compareTo(a.score)
+          : a.timeMs.compareTo(b.timeMs));
     return [
-      for (final p in list) {'name': p.name, 'score': p.score},
+      for (final p in list)
+        {'name': p.name, 'score': p.score, 'time': p.timeMs},
     ];
   }
 

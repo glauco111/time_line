@@ -38,4 +38,22 @@ void main() {
     expect(last['a']!['players'], hasLength(1));
     room.dispose();
   });
+
+  test('no empate de pontos, menos tempo fica na frente', () {
+    final last = <String, Map<String, Object?>>{};
+    final room = GameRoom(rounds: 3, send: (id, msg) => last[id] = msg);
+    for (final id in ['lento', 'rapido']) {
+      room.onMessage(id, {'type': 'join', 'name': id});
+    }
+    for (final id in ['lento', 'rapido']) {
+      room.onMessage(id, {'type': 'ready'});
+    }
+    const order = [0, 1, 2, 3, 4, 5];
+    room.onMessage('lento', {'type': 'answer', 'order': order, 'ms': 30000});
+    room.onMessage('rapido', {'type': 'answer', 'order': order, 'ms': 5000});
+    final ranking = last['lento']!['ranking'] as List;
+    expect(ranking.first['name'], 'rapido');
+    expect(ranking.first['time'], 5000);
+    room.dispose();
+  });
 }

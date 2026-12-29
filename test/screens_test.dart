@@ -38,7 +38,7 @@ void main() {
 
     const name = 'Um apelido bem grande';
     final ranking = [
-      for (var i = 0; i < 4; i++) {'name': name, 'score': 12 - i},
+      for (var i = 0; i < 4; i++) {'name': name, 'score': 12 - i, 'time': 59900},
     ];
     final facts = [
       for (var i = 0; i < 6; i++)
@@ -65,5 +65,17 @@ void main() {
     expect(find.byType(Podium), findsOneWidget);
     expect(find.byType(Confetti), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ajuda abre na tela inicial', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Como jogar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Entendi!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

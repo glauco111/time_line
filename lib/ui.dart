@@ -314,10 +314,14 @@ class Podium extends StatelessWidget {
     ]);
   }
 
+  bool _beats(dynamic a, dynamic b) =>
+      a['score'] > b['score'] ||
+      (a['score'] == b['score'] && (a['time'] ?? 0) < (b['time'] ?? 0));
+
   Widget _step(int i) {
     final player = ranking[i];
-    final place = 1 +
-        ranking.where((p) => (p['score'] as int) > player['score']).length;
+    // Só divide a colocação quem empata nos pontos e também no tempo.
+    final place = 1 + ranking.where((p) => _beats(p, player)).length;
     final color = place == 1
         ? yellow
         : place == 2
@@ -401,3 +405,68 @@ class _ConfettiState extends State<Confetti> {
         ),
       ]);
 }
+
+/// Tempo em milissegundos como "12,3s".
+String formatTime(Object? ms) =>
+    '${((ms is int ? ms : 0) / 1000).toStringAsFixed(1).replaceAll('.', ',')}s';
+
+const _rules = [
+  (
+    Icons.group_add,
+    'Monte a sala',
+    'Um jogador cria a sala, escolhe de 3 a 10 rodadas e passa o código '
+        'para os outros. São necessários pelo menos 2 jogadores.'
+  ),
+  (
+    Icons.rocket_launch,
+    'Fiquem prontos',
+    'A carta só aparece quando todos tocam em "Estou pronto!".'
+  ),
+  (
+    Icons.swap_vert,
+    'Ordene os fatos',
+    'Arraste os 6 acontecimentos: o mais antigo em cima e o mais recente '
+        'embaixo. Toque em Confirmar antes que os 60 segundos acabem.'
+  ),
+  (
+    Icons.star,
+    'Pontuação',
+    'Cada fato na posição certa vale 1 ponto.'
+  ),
+  (
+    Icons.timer,
+    'Desempate',
+    'Se houver empate nos pontos, fica na frente quem somou menos tempo de '
+        'resposta. Rodada sem resposta conta 60 segundos.'
+  ),
+];
+
+void showHelp(BuildContext context) => showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Como jogar'),
+        content: SizedBox(
+          width: 420,
+          child: ListView(shrinkWrap: true, children: [
+            for (final (i, (icon, title, text)) in _rules.indexed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  backgroundColor: colorFor(i),
+                  foregroundColor: Colors.white,
+                  child: Icon(icon),
+                ),
+                title: Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(text),
+              ),
+          ]),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Entendi!'),
+          ),
+        ],
+      ),
+    );
