@@ -1,7 +1,6 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 const purple = Color(0xFF5B2A9D);
 const pink = Color(0xFFE5397F);
@@ -23,16 +22,17 @@ Color colorFor(int i) => _palette[i % _palette.length];
 
 final appTheme = () {
   final base = ThemeData(
+    fontFamily: 'Fredoka',
     colorScheme: ColorScheme.fromSeed(seedColor: purple, primary: purple),
   );
   return base.copyWith(
-    textTheme: GoogleFonts.fredokaTextTheme(base.textTheme),
     scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
       centerTitle: true,
-      titleTextStyle: GoogleFonts.fredoka(
+      titleTextStyle: const TextStyle(
+          fontFamily: 'Fredoka',
           fontSize: 26, fontWeight: FontWeight.w700, color: Colors.white),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -42,8 +42,10 @@ final appTheme = () {
         elevation: 6,
         shadowColor: Colors.black54,
         minimumSize: const Size(64, 56),
-        textStyle:
-            GoogleFonts.fredoka(fontSize: 20, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+            fontFamily: 'Fredoka',
+            fontSize: 20,
+            fontWeight: FontWeight.w600),
       ),
     ),
   );

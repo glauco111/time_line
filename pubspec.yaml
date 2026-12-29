@@ -11,7 +11,6 @@ dependencies:
     sdk: flutter
   mqtt_client: ^10.0.0
   confetti: ^0.8.0
-  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -19,3 +18,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/Fredoka_400Regular.ttf
+        - asset: assets/fonts/Fredoka_500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Fredoka_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Fredoka_700Bold.ttf
+          weight: 700
