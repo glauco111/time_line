@@ -191,6 +191,9 @@ class _GamePageState extends State<GamePage> {
 
   late final AppLifecycleListener _lifecycle;
 
+  /// Aba do resultado: as minhas respostas ou a ordem correta.
+  bool _showMine = false;
+
   /// Aviso de reconexão em andamento.
   String? _status;
 
@@ -235,7 +238,10 @@ class _GamePageState extends State<GamePage> {
       if (_resumed(msg)) return;
       _msg = msg;
       _ticker?.cancel();
-      if (msg['type'] == 'result') _ready = false;
+      if (msg['type'] == 'result') {
+        _ready = false;
+        _showMine = false;
+      }
       if (msg['type'] == 'round') {
         _facts = List<Map<String, dynamic>>.from(msg['facts'] as List);
         _left = msg['seconds'] as int;
@@ -478,21 +484,40 @@ class _GamePageState extends State<GamePage> {
           textAlign: TextAlign.center,
           style: const TextStyle(
               fontSize: 28, fontWeight: FontWeight.w900, color: yellow)),
-      const Text('Ordem correta',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-      for (final (i, f) in correct.indexed)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: SegmentedButton<bool>(
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            backgroundColor: Colors.white24,
+            foregroundColor: Colors.white,
+            selectedBackgroundColor: Colors.white,
+            selectedForegroundColor: Colors.black87,
+            side: const BorderSide(color: Colors.white),
+          ),
+          segments: const [
+            ButtonSegment(value: true, label: Text('Minhas Respostas')),
+            ButtonSegment(value: false, label: Text('Ordem Correta')),
+          ],
+          selected: {_showMine},
+          onSelectionChanged: (v) => setState(() => _showMine = v.first),
+        ),
+      ),
+      if (_showMine && _sentOrder.isEmpty)
+        const Text('Você não respondeu nesta rodada.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, color: Colors.white)),
+      for (final (i, f) in (_showMine ? _myAnswer(correct) : correct).indexed)
         Entrance(
+          key: ValueKey('$_showMine$i'),
           index: i,
           child: FactCard(
             position: i + 1,
-            text: '${_year(f['year'] as int)} · ${f['text']}\n'
-                '${_mine(f['text'])}',
+            text: '${_year(f['year'] as int)} · ${f['text']}',
             // Verde se você colocou este fato na posição certa.
-            color: _hit(i, f['text']) ? green : red,
+            color: _hit(correct, f['text']) ? green : red,
             trailing: Icon(
-                _hit(i, f['text']) ? Icons.check_circle : Icons.cancel,
+                _hit(correct, f['text']) ? Icons.check_circle : Icons.cancel,
                 color: Colors.white),
           ),
         ),
@@ -520,12 +545,15 @@ class _GamePageState extends State<GamePage> {
       ? (_msg['mine'] as List? ?? const [])
       : [for (final f in _facts) f['text']];
 
-  bool _hit(int i, Object? text) =>
-      i < _sentOrder.length && _sentOrder[i] == text;
+  /// Os fatos na ordem que você enviou.
+  List<dynamic> _myAnswer(List<dynamic> correct) => [
+        for (final text in _sentOrder)
+          correct.firstWhere((f) => f['text'] == text),
+      ];
 
-  String _mine(Object? text) {
-    final position = _sentOrder.indexOf(text) + 1;
-    return position == 0 ? 'Sem resposta' : 'Sua resposta: $positionº';
+  bool _hit(List<dynamic> correct, Object? text) {
+    final i = correct.indexWhere((f) => f['text'] == text);
+    return i < _sentOrder.length && _sentOrder[i] == text;
   }
 
   String _year(int year) => year < 0 ? '${-year} a.C.' : '$year';

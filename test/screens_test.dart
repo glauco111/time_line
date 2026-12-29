@@ -61,8 +61,15 @@ void main() {
       ],
       'ranking': ranking,
     });
-    expect(find.text('Ordem correta'), findsOneWidget);
-    expect(find.textContaining('Sua resposta: 1º'), findsOneWidget);
+    // Abre na ordem correta e permite ver as próprias respostas.
+    var tabs = tester.widget<SegmentedButton<bool>>(
+        find.byType(SegmentedButton<bool>));
+    expect(tabs.selected, {false});
+    await tester.tap(find.text('Minhas Respostas'));
+    await tester.pump(const Duration(seconds: 2));
+    tabs = tester.widget(find.byType(SegmentedButton<bool>));
+    expect(tabs.selected, {true});
+    expect(tester.takeException(), isNull);
     await show({'type': 'end', 'ranking': ranking});
     expect(find.byType(Podium), findsOneWidget);
     expect(find.byType(Confetti), findsOneWidget);
