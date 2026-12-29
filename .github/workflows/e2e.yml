@@ -1,0 +1,28 @@
+name: Teste com 5 jogadores
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node e2e/cinco.mjs
+      # Guarda o relatório e as telas em um branch separado.
+      - if: always()
+        run: |
+          cp -r resultado /tmp/resultado
+          git checkout --orphan resultados-e2e
+          git rm -rqf .
+          rm -rf node_modules resultado
+          cp /tmp/resultado/* .
+          git add log.txt *.png
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Resultado do teste com 5 jogadores"
+          git push -f origin resultados-e2e
