@@ -37,17 +37,32 @@ const has = (s) => (n) => n.label.includes(s);
 const click = async (p, s) => { const n = await waitFor(p, has(s), s); await p.mouse.click(n.x, n.y); };
 async function type(p, label, value) {
   const input = p.locator(`input[aria-label*="${label}"]`);
-  for (let tries = 0; tries < 4; tries++) {
+  const focus = {
+    toque: async (n) => { await p.mouse.click(n.x, n.y, { delay: 150 }); },
+    elemento: async () => { await input.click({ force: true, delay: 150 }); },
+    foco: async () => { await input.focus(); },
+    preencher: async () => { await input.fill(value); },
+    teclado: async () => { await p.mouse.click(5, 5); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); },
+  };
+  for (const [how, go] of Object.entries(focus)) {
     const n = await waitFor(p, (n) => n.tag === 'INPUT' && n.label.includes(label), label);
-    await p.mouse.click(n.x, n.y);
+    await go(n);
     await sleep(800);
-    await p.keyboard.press('Control+A');
-    await p.keyboard.type(value, { delay: 80 });
-    await sleep(800);
+    if (how !== 'preencher') {
+      await p.keyboard.press('Control+A');
+      await p.keyboard.type(value, { delay: 80 });
+      await sleep(800);
+    }
     const got = await input.inputValue();
     if (got.toLowerCase() === value.toLowerCase()) return;
-    say(`     (${p.nick}: campo ${label} ficou "${got}", tentando de novo)`);
+    const active = await p.evaluate(() => {
+      let e = document.activeElement;
+      while (e?.shadowRoot?.activeElement) e = e.shadowRoot.activeElement;
+      return e?.outerHTML.slice(0, 300);
+    });
+    say(`     (${p.nick}: ${how} não digitou em ${label}; valor "${got}", foco em ${active})`);
   }
+  say(`     html: ${await input.evaluate((e) => e.parentElement.outerHTML.slice(0, 500))}`);
   throw new Error(`${p.nick}: não consegui digitar em ${label}`);
 }
 const shot = (p, name) => p.screenshot({ path: `${OUT}/${name}.png` });
