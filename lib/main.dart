@@ -420,12 +420,17 @@ class _GamePageState extends State<GamePage> {
           textAlign: TextAlign.center,
           style: const TextStyle(
               fontSize: 28, fontWeight: FontWeight.w900, color: yellow)),
+      const Text('Ordem correta',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
       for (final (i, f) in correct.indexed)
         Entrance(
           index: i,
           child: FactCard(
             position: i + 1,
-            text: '${_year(f['year'] as int)} · ${f['text']}',
+            text: '${_year(f['year'] as int)} · ${f['text']}\n'
+                'Sua resposta: ${_myPosition(f['text'])}º',
             // Verde se você colocou este fato na posição certa.
             color: _hit(i, f['text']) ? green : red,
             trailing: Icon(
@@ -453,6 +458,10 @@ class _GamePageState extends State<GamePage> {
   }
 
   bool _hit(int i, Object? text) => i < _facts.length && _facts[i]['text'] == text;
+
+  /// Posição em que você colocou o fato. `_facts` guarda a ordem enviada.
+  int _myPosition(Object? text) =>
+      _facts.indexWhere((f) => f['text'] == text) + 1;
 
   String _year(int year) => year < 0 ? '${-year} a.C.' : '$year';
 

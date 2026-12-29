@@ -61,6 +61,8 @@ void main() {
       ],
       'ranking': ranking,
     });
+    expect(find.text('Ordem correta'), findsOneWidget);
+    expect(find.textContaining('Sua resposta: 1º'), findsOneWidget);
     await show({'type': 'end', 'ranking': ranking});
     expect(find.byType(Podium), findsOneWidget);
     expect(find.byType(Confetti), findsOneWidget);
