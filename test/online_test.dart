@@ -1,3 +1,6 @@
+@Tags(['online'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linha_do_tempo/net/online.dart';
 
