@@ -1,4 +1,7 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 const purple = Color(0xFF5B2A9D);
 const pink = Color(0xFFE5397F);
@@ -18,25 +21,33 @@ const _palette = [
 
 Color colorFor(int i) => _palette[i % _palette.length];
 
-final appTheme = ThemeData(
-  colorScheme: ColorScheme.fromSeed(seedColor: purple, primary: purple),
-  scaffoldBackgroundColor: Colors.transparent,
-  appBarTheme: const AppBarTheme(
-    backgroundColor: Colors.transparent,
-    foregroundColor: Colors.white,
-    centerTitle: true,
-    titleTextStyle: TextStyle(
-        fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white),
-  ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      backgroundColor: pink,
+final appTheme = () {
+  final base = ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: purple, primary: purple),
+  );
+  return base.copyWith(
+    textTheme: GoogleFonts.fredokaTextTheme(base.textTheme),
+    scaffoldBackgroundColor: Colors.transparent,
+    appBarTheme: AppBarTheme(
+      backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
-      minimumSize: const Size(64, 52),
-      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      centerTitle: true,
+      titleTextStyle: GoogleFonts.fredoka(
+          fontSize: 26, fontWeight: FontWeight.w700, color: Colors.white),
     ),
-  ),
-);
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: pink,
+        foregroundColor: Colors.white,
+        elevation: 6,
+        shadowColor: Colors.black54,
+        minimumSize: const Size(64, 56),
+        textStyle:
+            GoogleFonts.fredoka(fontSize: 20, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+}();
 
 /// Degradê atrás de todas as telas.
 class Background extends StatelessWidget {
@@ -51,6 +62,44 @@ class Background extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [purple, Color(0xFF8E2C8F), Color(0xFFD1466A)],
           ),
+        ),
+        child: Stack(fit: StackFit.expand, children: [
+          const Positioned(top: -60, right: -50, child: _Bubble(200)),
+          const Positioned(top: 260, left: -80, child: _Bubble(170)),
+          const Positioned(bottom: -70, right: -30, child: _Bubble(240)),
+          child,
+        ]),
+      );
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.size);
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(
+            shape: BoxShape.circle, color: Color(0x14FFFFFF)),
+      );
+}
+
+/// Faz o conteúdo surgir deslizando; [index] cria o efeito em cascata.
+class Entrance extends StatelessWidget {
+  const Entrance({super.key, required this.child, this.index = 0});
+  final Widget child;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: Duration(milliseconds: 350 + index * 110),
+        curve: Curves.easeOutBack,
+        builder: (context, v, child) => Opacity(
+          opacity: v.clamp(0.0, 1.0),
+          child:
+              Transform.translate(offset: Offset(0, 30 * (1 - v)), child: child),
         ),
         child: child,
       );
@@ -77,9 +126,12 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         color: Colors.white,
+        elevation: 8,
+        shadowColor: Colors.black45,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         margin: const EdgeInsets.symmetric(vertical: 8),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children),
@@ -94,7 +146,9 @@ class Logo extends StatelessWidget {
   Widget build(BuildContext context) => const Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Column(children: [
-          Icon(Icons.hourglass_bottom, size: 64, color: yellow),
+          Entrance(
+              child:
+                  Icon(Icons.hourglass_bottom, size: 72, color: yellow)),
           Text('Linha do Tempo',
               style: TextStyle(
                   fontSize: 36,
@@ -132,19 +186,41 @@ class FactCard extends StatelessWidget {
   final Widget trailing;
 
   @override
-  Widget build(BuildContext context) => Card(
-        color: color,
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: Colors.white,
-            foregroundColor: color,
-            child: Text('$position',
-                style: const TextStyle(fontWeight: FontWeight.w900)),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Material(
+          elevation: 5,
+          shadowColor: Colors.black54,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                  colors: [color, Color.lerp(color, Colors.white, 0.25)!]),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                CircleAvatar(
+                  backgroundColor: Colors.white,
+                  foregroundColor: color,
+                  child: Text('$position',
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(text,
+                      style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600)),
+                ),
+                const SizedBox(width: 8),
+                trailing,
+              ]),
+            ),
           ),
-          title: Text(text,
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
-          trailing: trailing,
         ),
       );
 }
@@ -178,4 +254,148 @@ class Countdown extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Código da sala em blocos grandes, com botão de copiar.
+class RoomCode extends StatelessWidget {
+  const RoomCode({super.key, required this.code});
+  final String code;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        const Text('Código da sala', style: TextStyle(fontSize: 18)),
+        const SizedBox(height: 8),
+        FittedBox(
+          child: Row(children: [
+            for (final (i, letter) in code.split('').indexed)
+              Entrance(
+                index: i,
+                child: Container(
+                  width: 52,
+                  height: 62,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                      color: colorFor(i),
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Text(letter,
+                      style: const TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white)),
+                ),
+              ),
+          ]),
+        ),
+        TextButton.icon(
+          onPressed: () => Clipboard.setData(ClipboardData(text: code)),
+          icon: const Icon(Icons.copy),
+          label: const Text('Copiar'),
+        ),
+      ]);
+}
+
+/// Pódio dos três primeiros. Empatados ficam com a mesma colocação.
+class Podium extends StatelessWidget {
+  const Podium({super.key, required this.ranking});
+  final List<dynamic> ranking;
+
+  @override
+  Widget build(BuildContext context) {
+    // 2º à esquerda, 1º no meio, 3º à direita.
+    final slots = [
+      for (final i in [1, 0, 2])
+        if (i < ranking.length) i,
+    ];
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      for (final i in slots) Expanded(child: _step(i)),
+    ]);
+  }
+
+  Widget _step(int i) {
+    final player = ranking[i];
+    final place = 1 +
+        ranking.where((p) => (p['score'] as int) > player['score']).length;
+    final color = place == 1
+        ? yellow
+        : place == 2
+            ? const Color(0xFFCFD8DC)
+            : const Color(0xFFE0A06B);
+    return Entrance(
+      index: 4 - place,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (place == 1)
+            const Icon(Icons.emoji_events, size: 56, color: yellow),
+          Badge0(label: '${player['name']}', color: colorFor(i)),
+          Text('${player['name']}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700)),
+          Container(
+            height: place == 1 ? 140 : (place == 2 ? 104 : 78),
+            width: double.infinity,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: FittedBox(
+              child: Text('$placeº\n${player['score']} pts',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: purple,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class Confetti extends StatefulWidget {
+  const Confetti({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Confetti> createState() => _ConfettiState();
+}
+
+class _ConfettiState extends State<Confetti> {
+  final _controller =
+      ConfettiController(duration: const Duration(seconds: 5));
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.play();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        widget.child,
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConfettiWidget(
+            confettiController: _controller,
+            blastDirectionality: BlastDirectionality.explosive,
+            emissionFrequency: 0.06,
+            numberOfParticles: 18,
+            gravity: 0.2,
+            colors: const [yellow, pink, orange, green, Colors.white],
+          ),
+        ),
+      ]);
 }

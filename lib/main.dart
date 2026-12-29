@@ -207,10 +207,17 @@ class _GamePageState extends State<GamePage> {
         child: switch (_msg['type']) {
           'round' => _round(),
           'result' => _result(),
-          'end' => Screen(children: [
-              const Icon(Icons.emoji_events, size: 96, color: yellow),
-              Panel(children: _ranking()),
-            ]),
+          'end' => Confetti(
+              child: Screen(children: [
+                Podium(ranking: _msg['ranking'] as List),
+                Panel(children: _ranking()),
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.home),
+                  label: const Text('Voltar ao início'),
+                ),
+              ]),
+            ),
           'error' => Screen(children: [
               Panel(children: [Text('${_msg['message']}')]),
             ]),
@@ -223,9 +230,12 @@ class _GamePageState extends State<GamePage> {
   Widget _lobby() => Screen(children: [
         if (widget.session.invite != null)
           Panel(children: [
-            SelectableText(widget.session.invite!,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall),
+            if (widget.session.invite!.startsWith('Código'))
+              RoomCode(code: widget.session.invite!.split(': ').last)
+            else
+              SelectableText(widget.session.invite!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall),
           ]),
         Panel(children: [
           ..._readyList(),
@@ -280,6 +290,8 @@ class _GamePageState extends State<GamePage> {
                 child: ReorderableListView(
                   padding: const EdgeInsets.all(8),
                   buildDefaultDragHandles: false,
+                  proxyDecorator: (child, index, animation) =>
+                      Material(color: Colors.transparent, child: child),
                   onReorder: (from, to) => setState(() {
                     if (to > from) to--;
                     _facts.insert(to, _facts.removeAt(from));
@@ -318,19 +330,23 @@ class _GamePageState extends State<GamePage> {
 
   Widget _result() {
     final correct = _msg['correct'] as List;
-    return Screen(children: [
+    final screen = Screen(children: [
       Text('Você fez ${_msg['points']} ponto(s)!',
           textAlign: TextAlign.center,
           style: const TextStyle(
               fontSize: 28, fontWeight: FontWeight.w900, color: yellow)),
       for (final (i, f) in correct.indexed)
-        FactCard(
-          position: i + 1,
-          text: '${_year(f['year'] as int)} · ${f['text']}',
-          // Verde se você colocou este fato na posição certa.
-          color: _hit(i, f['text']) ? green : red,
-          trailing: Icon(_hit(i, f['text']) ? Icons.check_circle : Icons.cancel,
-              color: Colors.white),
+        Entrance(
+          index: i,
+          child: FactCard(
+            position: i + 1,
+            text: '${_year(f['year'] as int)} · ${f['text']}',
+            // Verde se você colocou este fato na posição certa.
+            color: _hit(i, f['text']) ? green : red,
+            trailing: Icon(
+                _hit(i, f['text']) ? Icons.check_circle : Icons.cancel,
+                color: Colors.white),
+          ),
         ),
       Panel(children: [
         ..._ranking(),
@@ -348,6 +364,7 @@ class _GamePageState extends State<GamePage> {
           const Text('Aguardando o placar final...'),
       ]),
     ]);
+    return _msg['points'] == correct.length ? Confetti(child: screen) : screen;
   }
 
   bool _hit(int i, Object? text) => i < _facts.length && _facts[i]['text'] == text;
