@@ -25,6 +25,10 @@ jobs:
         run: |
           flutter create . --platforms=android,web --org br.com.glauco
           rm -f test/widget_test.dart
+          # Ícones do app e da web
+          cp -r branding/android/res/. android/app/src/main/res/
+          cp -r branding/web/. web/
+          sed -i 's|href="icons/Icon-192.png"|href="icons/apple-touch-icon.png"|' web/index.html
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
