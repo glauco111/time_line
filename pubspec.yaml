@@ -28,3 +28,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/Fredoka_700Bold.ttf
           weight: 700
+    - family: LuckiestGuy
+      fonts:
+        - asset: assets/fonts/LuckiestGuy_Regular.ttf

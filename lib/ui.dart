@@ -155,8 +155,8 @@ class Logo extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text('Quem Veio Primeiro?',
                   style: TextStyle(
+                      fontFamily: 'LuckiestGuy',
                       fontSize: 36,
-                      fontWeight: FontWeight.w900,
                       color: Colors.white))),
           Text('O jogo da linha do tempo',
               style: TextStyle(fontSize: 16, color: Colors.white)),
