@@ -29,7 +29,7 @@ class _Mqtt {
     required String willTopic,
     required Map<String, Object?> will,
     required List<String> topics,
-    required void Function(Map<String, dynamic>) onMessage,
+    required void Function(String topic, Map<String, dynamic>) onMessage,
   }) async {
     final id = 'lt${_random(16)}';
     final client = createMqtt(_url, _port, id)
@@ -51,8 +51,10 @@ class _Mqtt {
       for (final event in events) {
         final message = event.payload as MqttPublishMessage;
         try {
-          onMessage(jsonDecode(utf8.decode(message.payload.message))
-              as Map<String, dynamic>);
+          onMessage(
+              event.topic,
+              jsonDecode(utf8.decode(message.payload.message))
+                  as Map<String, dynamic>);
         } catch (_) {
           // Mensagem inválida é ignorada.
         }
@@ -81,11 +83,18 @@ class _OnlinePlayer implements PlayerLink {
   Future<void> connect(String code, String name) async {
     final room = '$_prefix/$code';
     _toHost = '$room/host';
+    var joined = false;
     _mqtt = await _Mqtt.open(
       willTopic: _toHost,
       will: {'from': _id, 'type': 'leave'},
       topics: ['$room/player/$_id', '$room/all'],
-      onMessage: (msg) {
+      onMessage: (topic, msg) {
+        // Avisos gerais só valem depois que a sala aceitar este jogador.
+        if (topic.endsWith('/player/$_id')) {
+          joined = true;
+        } else if (!joined && msg['type'] != 'error') {
+          return;
+        }
         _joinTimeout?.cancel();
         if (!_messages.isClosed) _messages.add(msg);
       },
@@ -134,13 +143,14 @@ Future<Session> hostOnline(int rounds, String name) async {
   final room = GameRoom(
     rounds: rounds,
     send: (id, msg) => mqtt.publish('$base/player/$id', msg),
+    broadcast: (msg) => mqtt.publish('$base/all', msg),
   );
   const closed = {'type': 'error', 'message': 'O anfitrião saiu da sala.'};
   mqtt = await _Mqtt.open(
     willTopic: '$base/all',
     will: closed,
     topics: ['$base/host'],
-    onMessage: (msg) => room.onMessage('${msg['from']}', msg),
+    onMessage: (_, msg) => room.onMessage('${msg['from']}', msg),
   );
   final player = _OnlinePlayer();
   await player.connect(code, name);

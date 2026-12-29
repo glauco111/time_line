@@ -20,12 +20,19 @@ class _Player {
 
 /// Regras do jogo, sem saber nada de rede. Roda no aparelho do anfitrião.
 class GameRoom {
-  GameRoom({required int rounds, required this.send, this.roundSeconds = 60})
+  GameRoom(
+      {required int rounds,
+      required this.send,
+      this.broadcast,
+      this.roundSeconds = 60})
       : rounds = rounds.clamp(3, 10);
 
   final int rounds;
   final int roundSeconds;
   final Send send;
+
+  /// Envio único para a sala toda, quando o transporte permite.
+  final void Function(Map<String, Object?> msg)? broadcast;
   final List<_Player> _players = [];
   final List<List<Fact>> _deck = [...cards]..shuffle(Random());
   List<Fact> _current = [];
@@ -52,6 +59,8 @@ class GameRoom {
           return;
         }
         _players.add(_Player(id, name));
+        // Com envio único, quem entra ainda precisa de uma resposta só sua.
+        if (broadcast != null) send(id, _readyState());
         _broadcastReady();
       case 'ready':
         final p = _find(id);
@@ -193,14 +202,17 @@ class GameRoom {
     ];
   }
 
-  void _broadcastReady() => _broadcast({
+  void _broadcastReady() => _broadcast(_readyState());
+
+  Map<String, Object?> _readyState() => {
         'type': 'ready_state',
         'players': [
           for (final p in _players) {'name': p.name, 'ready': p.ready},
         ],
-      });
+      };
 
   void _broadcast(Map<String, Object?> msg) {
+    if (broadcast != null) return broadcast!(msg);
     for (final p in [..._players]) {
       send(p.id, msg);
     }
