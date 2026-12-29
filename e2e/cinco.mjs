@@ -75,7 +75,10 @@ async function order(p) {
     const n = all.filter((n) => n.label.includes(text)).sort((a, b) => a.area - b.area)[0];
     if (n) found.push({ ...n, text });
   }
-  return found.sort((a, b) => a.y - b.y);
+  // "Copa do Mundo no Brasil" também aparece dentro de "Primeira Copa...".
+  return found
+    .filter((f) => !found.some((g) => g !== f && g.y === f.y && g.text.includes(f.text)))
+    .sort((a, b) => a.y - b.y);
 }
 
 async function arrange(p, wanted) {
