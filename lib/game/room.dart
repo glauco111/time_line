@@ -46,8 +46,8 @@ class GameRoom {
         if (_players.any((p) => _same(p.name, name))) {
           send(id, {
             'type': 'error',
-            'message': 'Já existe um jogador chamado "$name" nesta sala. '
-                'Volte e escolha outro apelido.',
+            'field': 'name',
+            'message': 'Já tem um "$name" na sala. Escolha outro apelido.',
           });
           return;
         }

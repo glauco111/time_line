@@ -27,6 +27,8 @@ class _HomePageState extends State<HomePage> {
   bool _lan = false;
   int _rounds = 5;
   bool _busy = false;
+  String? _nameError;
+  String? _targetError;
 
   @override
   void dispose() {
@@ -38,17 +40,36 @@ class _HomePageState extends State<HomePage> {
   Future<void> _enter({required bool create}) async {
     final name = _name.text.trim();
     final target = _target.text.trim();
-    if (name.isEmpty || (!create && target.isEmpty)) {
-      _warn('Preencha o apelido (e o código para entrar).');
-      return;
-    }
-    setState(() => _busy = true);
+    final nameError = name.isEmpty ? 'Preencha o apelido.' : null;
+    final targetError = !create && target.isEmpty
+        ? (_lan ? 'Informe o IP da sala.' : 'Informe o código da sala.')
+        : null;
+    setState(() {
+      _nameError = nameError;
+      _targetError = targetError;
+      _busy = nameError == null && targetError == null;
+    });
+    if (!_busy) return;
     Session? session;
     try {
       session = create
           ? await (_lan ? hostLan(_rounds, name) : hostOnline(_rounds, name))
           : await (_lan ? joinLan(target, name) : joinOnline(target, name));
+      // Só troca de tela se a sala aceitar o jogador.
+      final (entered, answer) = await waitEntry(session);
+      session = entered;
       if (!mounted) return;
+      if (answer['type'] == 'error') {
+        setState(() {
+          final message = '${answer['message']}';
+          if (answer['field'] == 'name') {
+            _nameError = message;
+          } else {
+            _targetError = message;
+          }
+        });
+        return;
+      }
       await Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => GamePage(session: session!)),
@@ -85,7 +106,13 @@ class _HomePageState extends State<HomePage> {
           TextField(
             controller: _name,
             maxLength: 20,
-            decoration: const InputDecoration(labelText: 'Seu apelido'),
+            decoration: InputDecoration(
+                labelText: 'Seu apelido',
+                errorText: _nameError,
+                errorMaxLines: 2),
+            onChanged: (_) {
+              if (_nameError != null) setState(() => _nameError = null);
+            },
           ),
           if (lanSupported)
             SwitchListTile(
@@ -115,12 +142,17 @@ class _HomePageState extends State<HomePage> {
             controller: _target,
             textCapitalization: TextCapitalization.characters,
             decoration: InputDecoration(
-                labelText: _lan ? 'IP da sala' : 'Código da sala'),
+                labelText: _lan ? 'IP da sala' : 'Código da sala',
+                errorText: _targetError,
+                errorMaxLines: 2),
+            onChanged: (_) {
+              if (_targetError != null) setState(() => _targetError = null);
+            },
           ),
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: _busy ? null : () => _enter(create: false),
-            child: const Text('Entrar na sala'),
+            child: Text(_busy ? 'Conectando...' : 'Entrar na sala'),
           ),
           ]),
         ]),
