@@ -1,0 +1,86 @@
+/// Cartas de exemplo. Cada carta tem 6 fatos com anos diferentes.
+/// Anos negativos = antes de Cristo.
+typedef Fact = ({String text, int year});
+
+const List<List<Fact>> cards = [
+  [
+    (text: 'Primeiros Jogos Olímpicos (Grécia)', year: -776),
+    (text: 'Queda do Império Romano do Ocidente', year: 476),
+    (text: 'Chegada de Colombo à América', year: 1492),
+    (text: 'Revolução Francesa', year: 1789),
+    (text: 'Naufrágio do Titanic', year: 1912),
+    (text: 'Chegada do homem à Lua', year: 1969),
+  ],
+  [
+    (text: 'Fundação de Roma (data tradicional)', year: -753),
+    (text: 'Coroação de Carlos Magno', year: 800),
+    (text: 'Queda de Constantinopla', year: 1453),
+    (text: 'Independência do Brasil', year: 1822),
+    (text: 'Inauguração da Torre Eiffel', year: 1889),
+    (text: 'Queda do Muro de Berlim', year: 1989),
+  ],
+  [
+    (text: 'Morte de Júlio César', year: -44),
+    (text: 'Assinatura da Magna Carta', year: 1215),
+    (text: 'Chegada de Cabral ao Brasil', year: 1500),
+    (text: 'Independência dos Estados Unidos', year: 1776),
+    (text: 'Primeiro voo do 14-Bis', year: 1906),
+    (text: 'Lançamento do Sputnik', year: 1957),
+  ],
+  [
+    (text: 'Batalha de Maratona', year: -490),
+    (text: 'Início da Primeira Cruzada', year: 1096),
+    (text: 'Reforma Protestante de Lutero', year: 1517),
+    (text: 'Abolição da escravatura no Brasil', year: 1888),
+    (text: 'Início da Primeira Guerra Mundial', year: 1914),
+    (text: 'Inauguração de Brasília', year: 1960),
+  ],
+  [
+    (text: 'Morte de Alexandre, o Grande', year: -323),
+    (text: 'Batalha de Hastings', year: 1066),
+    (text: 'Primeira volta ao mundo concluída', year: 1522),
+    (text: 'Batalha de Waterloo', year: 1815),
+    (text: 'Revolução Russa', year: 1917),
+    (text: 'Primeiro transplante de coração humano', year: 1967),
+  ],
+  [
+    (text: 'Erupção do Vesúvio em Pompeia', year: 79),
+    (text: 'Bíblia impressa por Gutenberg (c.)', year: 1455),
+    (text: 'Publicação dos Principia de Newton', year: 1687),
+    (text: 'Proclamação da República no Brasil', year: 1889),
+    (text: 'Descoberta da penicilina', year: 1928),
+    (text: 'Nascimento da ovelha clonada Dolly', year: 1996),
+  ],
+  [
+    (text: 'Início da dinastia Qin na China', year: -221),
+    (text: 'Hégira de Maomé', year: 622),
+    (text: 'Peste Negra chega à Europa', year: 1347),
+    (text: 'Inconfidência Mineira', year: 1789),
+    (text: 'Publicação de A Origem das Espécies', year: 1859),
+    (text: 'Fundação da ONU', year: 1945),
+  ],
+  [
+    (text: 'Édito de Milão', year: 313),
+    (text: 'Tratado de Tordesilhas', year: 1494),
+    (text: 'Fundação da cidade de São Paulo', year: 1554),
+    (text: 'Chegada da família real ao Brasil', year: 1808),
+    (text: 'Semana de Arte Moderna', year: 1922),
+    (text: 'Primeira Copa do Mundo no Brasil', year: 1950),
+  ],
+  [
+    (text: 'Fundação da cidade do Rio de Janeiro', year: 1565),
+    (text: 'Máquina a vapor patenteada por Watt', year: 1769),
+    (text: 'Patente do telefone por Graham Bell', year: 1876),
+    (text: 'Início da Segunda Guerra Mundial', year: 1939),
+    (text: 'Brasil campeão mundial pela 1ª vez', year: 1958),
+    (text: 'Lançamento do primeiro iPhone', year: 2007),
+  ],
+  [
+    (text: 'Conclusão do Coliseu de Roma', year: 80),
+    (text: 'Marco Polo parte para a Ásia', year: 1271),
+    (text: 'Galileu observa as luas de Júpiter', year: 1610),
+    (text: 'Primeira vacina (Jenner)', year: 1796),
+    (text: 'Teoria da Relatividade Geral', year: 1915),
+    (text: 'Criação da World Wide Web', year: 1989),
+  ],
+];
