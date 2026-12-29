@@ -36,12 +36,19 @@ async function waitFor(p, test, what, ms = 30000) {
 const has = (s) => (n) => n.label.includes(s);
 const click = async (p, s) => { const n = await waitFor(p, has(s), s); await p.mouse.click(n.x, n.y); };
 async function type(p, label, value) {
-  const n = await waitFor(p, (n) => n.tag === 'INPUT' && n.label.includes(label), label);
-  await p.mouse.click(n.x, n.y);
-  await sleep(400);
-  await p.keyboard.press('Control+A');
-  await p.keyboard.type(value, { delay: 40 });
-  await sleep(400);
+  const input = p.locator(`input[aria-label*="${label}"]`);
+  for (let tries = 0; tries < 4; tries++) {
+    const n = await waitFor(p, (n) => n.tag === 'INPUT' && n.label.includes(label), label);
+    await p.mouse.click(n.x, n.y);
+    await sleep(800);
+    await p.keyboard.press('Control+A');
+    await p.keyboard.type(value, { delay: 80 });
+    await sleep(800);
+    const got = await input.inputValue();
+    if (got.toLowerCase() === value.toLowerCase()) return;
+    say(`     (${p.nick}: campo ${label} ficou "${got}", tentando de novo)`);
+  }
+  throw new Error(`${p.nick}: não consegui digitar em ${label}`);
 }
 const shot = (p, name) => p.screenshot({ path: `${OUT}/${name}.png` });
 
