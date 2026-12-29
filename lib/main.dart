@@ -393,7 +393,7 @@ class _GamePageState extends State<GamePage> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
                 _sent
-                    ? 'Resposta enviada! Aguardando os outros...'
+                    ? 'Resposta enviada!'
                     : 'Arraste: mais antigo em cima, mais recente embaixo',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -418,8 +418,8 @@ class _GamePageState extends State<GamePage> {
                           minimumSize: const Size(64, 44))
                       : null,
                   onPressed: _sent ? null : _confirm,
-                  icon: const Icon(Icons.check),
-                  label: const Text('Confirmar'),
+                  icon: Icon(_sent ? Icons.hourglass_top : Icons.check),
+                  label: Text(_sent ? 'Aguardando os outros...' : 'Confirmar'),
                 ),
               ),
             ),
