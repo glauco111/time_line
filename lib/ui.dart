@@ -56,8 +56,8 @@ class Background extends StatelessWidget {
       );
 }
 
-class Page extends StatelessWidget {
-  const Page({super.key, required this.children});
+class Screen extends StatelessWidget {
+  const Screen({super.key, required this.children});
   final List<Widget> children;
 
   @override

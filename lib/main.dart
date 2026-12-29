@@ -71,7 +71,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Page(children: [
+        child: Screen(children: [
           const Logo(),
           Panel(children: [
           TextField(
@@ -207,11 +207,11 @@ class _GamePageState extends State<GamePage> {
         child: switch (_msg['type']) {
           'round' => _round(),
           'result' => _result(),
-          'end' => Page(children: [
+          'end' => Screen(children: [
               const Icon(Icons.emoji_events, size: 96, color: yellow),
               Panel(children: _ranking()),
             ]),
-          'error' => Page(children: [
+          'error' => Screen(children: [
               Panel(children: [Text('${_msg['message']}')]),
             ]),
           _ => _lobby(),
@@ -220,7 +220,7 @@ class _GamePageState extends State<GamePage> {
     );
   }
 
-  Widget _lobby() => Page(children: [
+  Widget _lobby() => Screen(children: [
         if (widget.session.invite != null)
           Panel(children: [
             SelectableText(widget.session.invite!,
@@ -318,7 +318,7 @@ class _GamePageState extends State<GamePage> {
 
   Widget _result() {
     final correct = _msg['correct'] as List;
-    return Page(children: [
+    return Screen(children: [
       Text('Você fez ${_msg['points']} ponto(s)!',
           textAlign: TextAlign.center,
           style: const TextStyle(
