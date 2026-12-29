@@ -8,7 +8,7 @@ import 'net/online.dart';
 import 'ui.dart';
 
 void main() => runApp(MaterialApp(
-      title: 'Linha do Tempo',
+      title: 'Quem Veio Primeiro?',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       builder: (context, child) => Background(child: child!),

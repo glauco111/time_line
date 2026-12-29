@@ -151,12 +151,14 @@ class Logo extends StatelessWidget {
           Entrance(
               child:
                   Icon(Icons.hourglass_bottom, size: 72, color: yellow)),
-          Text('Linha do Tempo',
-              style: TextStyle(
-                  fontSize: 36,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white)),
-          Text('Quem sabe o que veio primeiro?',
+          FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Quem Veio Primeiro?',
+                  style: TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white))),
+          Text('O jogo da linha do tempo',
               style: TextStyle(fontSize: 16, color: Colors.white)),
         ]),
       );

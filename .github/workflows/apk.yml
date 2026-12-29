@@ -29,6 +29,9 @@ jobs:
           cp -r branding/android/res/. android/app/src/main/res/
           cp -r branding/web/. web/
           sed -i 's|href="icons/Icon-192.png"|href="icons/apple-touch-icon.png"|' web/index.html
+          # Nome exibido no celular e na aba do navegador
+          sed -i 's|linha_do_tempo|Quem Veio Primeiro?|g' web/index.html web/manifest.json
+          sed -i 's|android:label="linha_do_tempo"|android:label="Quem Veio Primeiro?"|' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
@@ -42,8 +45,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk linha-do-tempo.apk
-          gh release create "build-${{ github.run_number }}" linha-do-tempo.apk \
+          cp build/app/outputs/flutter-apk/app-release.apk quem-veio-primeiro.apk
+          gh release create "build-${{ github.run_number }}" quem-veio-primeiro.apk \
             --title "APK de teste ${{ github.run_number }}" --notes "Build de teste."
 
   web:

@@ -1,4 +1,4 @@
-# Linha do Tempo (protótipo)
+# Quem Veio Primeiro? (protótipo)
 
 Multiplayer online (web, Android, iPhone) ou por rede local (só app). O modo online usa um broker MQTT público, só para testes.
 
