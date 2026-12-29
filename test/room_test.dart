@@ -56,4 +56,33 @@ void main() {
     expect(ranking.first['time'], 5000);
     room.dispose();
   });
+
+  test('quem cai e volta continua na sala e recebe a rodada', () async {
+    final last = <String, Map<String, Object?>>{};
+    final room = GameRoom(
+        rounds: 3, graceSeconds: 0, send: (id, msg) => last[id] = msg);
+    for (final id in ['a', 'b']) {
+      room.onMessage(id, {'type': 'join', 'name': id});
+    }
+    for (final id in ['a', 'b']) {
+      room.onMessage(id, {'type': 'ready'});
+    }
+    room.onMessage('b', {'type': 'lost', 'conn': 1});
+    room.onMessage('b', {'type': 'rejoin', 'conn': 2});
+    expect(last['b']!['type'], 'round');
+    expect(last['b']!['answered'], false);
+    // Aviso atrasado da conexão antiga não remove ninguém.
+    room.onMessage('b', {'type': 'lost', 'conn': 1});
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    const order = [0, 1, 2, 3, 4, 5];
+    room.onMessage('a', {'type': 'answer', 'order': order});
+    room.onMessage('b', {'type': 'answer', 'order': order});
+    expect(last['b']!['type'], 'result');
+    // Desta vez não volta a tempo.
+    room.onMessage('b', {'type': 'lost', 'conn': 2});
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    room.onMessage('b', {'type': 'rejoin', 'conn': 3});
+    expect(last['b']!['type'], 'error');
+    room.dispose();
+  });
 }

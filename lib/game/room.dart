@@ -16,6 +16,14 @@ class _Player {
   int? answerMs;
   List<int>? answer;
   bool ready = false;
+
+  /// Número da conexão atual, para ignorar avisos atrasados de uma antiga.
+  int conn = 0;
+
+  /// Contagem para remover quem caiu e não voltou.
+  Timer? away;
+
+  Map<String, Object?>? result;
 }
 
 /// Regras do jogo, sem saber nada de rede. Roda no aparelho do anfitrião.
@@ -24,11 +32,15 @@ class GameRoom {
       {required int rounds,
       required this.send,
       this.broadcast,
-      this.roundSeconds = 60})
+      this.roundSeconds = 60,
+      this.graceSeconds = 90})
       : rounds = rounds.clamp(3, 10);
 
   final int rounds;
   final int roundSeconds;
+
+  /// Tempo que um jogador desconectado tem para voltar.
+  final int graceSeconds;
   final Send send;
 
   /// Envio único para a sala toda, quando o transporte permite.
@@ -39,6 +51,8 @@ class GameRoom {
   int _round = 0;
   bool _playing = false;
   Timer? _timer;
+  Map<String, Object?>? _roundMsg;
+  Map<String, Object?>? _endMsg;
   final _clock = Stopwatch();
 
   void onMessage(String id, Map<String, dynamic> msg) {
@@ -50,6 +64,12 @@ class GameRoom {
           return;
         }
         final name = '${msg['name']}'.trim();
+        // Quem caiu na sala de espera pode entrar de novo com o mesmo apelido.
+        _players.removeWhere((p) {
+          final ghost = p.away != null && _same(p.name, name);
+          if (ghost) p.away!.cancel();
+          return ghost;
+        });
         if (_players.any((p) => _same(p.name, name))) {
           send(id, {
             'type': 'error',
@@ -86,23 +106,66 @@ class GameRoom {
             .clamp(0, roundSeconds * 1000);
         _finishIfAllAnswered();
       case 'leave':
+        _leave(id);
+      case 'lost':
         final p = _find(id);
-        if (p == null) return;
-        _players.remove(p);
-        if (_players.isEmpty) return;
-        if (_playing) {
-          _finishIfAllAnswered();
-        } else {
-          _broadcastReady();
-          _startIfAllReady();
+        final conn = msg['conn'] as int? ?? 0;
+        if (p == null || conn < p.conn) return;
+        p.away?.cancel();
+        p.away = Timer(Duration(seconds: graceSeconds), () => _leave(id));
+      case 'rejoin':
+        final p = _find(id);
+        if (p == null) {
+          send(id, {
+            'type': 'error',
+            'message': 'Você ficou muito tempo fora e saiu da sala.',
+          });
+          return;
         }
+        p.conn = max(p.conn, msg['conn'] as int? ?? 0);
+        p.away?.cancel();
+        p.away = null;
+        _sendState(p);
+    }
+  }
+
+  void _leave(String id) {
+    final p = _find(id);
+    if (p == null) return;
+    p.away?.cancel();
+    _players.remove(p);
+    if (_players.isEmpty) return;
+    if (_playing) {
+      _finishIfAllAnswered();
+    } else {
+      _broadcastReady();
+      _startIfAllReady();
+    }
+  }
+
+  /// Reenvia a quem voltou a tela em que a sala está.
+  void _sendState(_Player p) {
+    if (_endMsg != null) {
+      send(p.id, _endMsg!);
+    } else if (_playing) {
+      final left = roundSeconds - _clock.elapsed.inSeconds;
+      send(p.id, {
+        ..._roundMsg!,
+        'seconds': max(0, left),
+        'total': roundSeconds,
+        'answered': p.answer != null,
+      });
+    } else {
+      if (p.result != null) send(p.id, {...p.result!, 'ready': p.ready});
+      send(p.id, {..._readyState(), 'ready': p.ready});
     }
   }
 
   /// O anfitrião encerra a partida depois da última rodada.
   void next() {
     if (_playing || _round < rounds) return;
-    _broadcast({'type': 'end', 'ranking': _ranking()});
+    _endMsg = {'type': 'end', 'ranking': _ranking()};
+    _broadcast(_endMsg!);
   }
 
   /// A carta só aparece quando pelo menos dois jogadores e todos estão prontos.
@@ -120,7 +183,7 @@ class GameRoom {
       p.answerMs = null;
       p.ready = false;
     }
-    _broadcast({
+    _roundMsg = {
       'type': 'round',
       'round': _round,
       'rounds': rounds,
@@ -129,14 +192,20 @@ class GameRoom {
         for (var i = 0; i < _current.length; i++)
           {'id': i, 'text': _current[i].text},
       ],
-    });
+    };
+    _broadcast(_roundMsg!);
     _clock
       ..reset()
       ..start();
     _timer = Timer(Duration(seconds: roundSeconds), _finishRound);
   }
 
-  void dispose() => _timer?.cancel();
+  void dispose() {
+    _timer?.cancel();
+    for (final p in _players) {
+      p.away?.cancel();
+    }
+  }
 
   /// Ignora maiúsculas e espaços repetidos: "Ana Maria" = "ana  maria".
   bool _same(String a, String b) {
@@ -177,8 +246,12 @@ class GameRoom {
       p.timeMs += p.answerMs ?? roundSeconds * 1000;
     }
     for (final p in _players) {
-      send(p.id, {
+      p.result = {
         'type': 'result',
+        'round': _round,
+        'mine': p.answer == null
+            ? null
+            : [for (final i in p.answer!) _current[i].text],
         'last': _round >= rounds,
         'points': points[p.id],
         'correct': [
@@ -186,7 +259,8 @@ class GameRoom {
             {'text': _current[i].text, 'year': _current[i].year},
         ],
         'ranking': _ranking(),
-      });
+      };
+      send(p.id, p.result!);
     }
   }
 

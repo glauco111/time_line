@@ -184,21 +184,63 @@ class _GamePageState extends State<GamePage> {
   void initState() {
     super.initState();
     _sub = widget.session.link.messages.listen(_onMessage);
+    // Ao voltar para o app, pede o estado atual da sala.
+    _lifecycle = AppLifecycleListener(
+        onResume: () => widget.session.link.send({'type': 'rejoin'}));
+  }
+
+  late final AppLifecycleListener _lifecycle;
+
+  /// Aviso de reconexão em andamento.
+  String? _status;
+
+  Map<String, Object?>? _answer;
+
+  /// Reenvio do que já está na tela: não pode desfazer o que o jogador fez.
+  bool _resumed(Map<String, dynamic> msg) {
+    if (msg['type'] != _msg['type']) return false;
+    switch (msg['type']) {
+      case 'round' when msg['round'] == _msg['round']:
+        _left = msg['seconds'] as int;
+        // A resposta pode ter se perdido na queda.
+        if (_sent && msg['answered'] != true) {
+          widget.session.link.send(_answer!);
+        }
+        return true;
+      case 'result' when msg['round'] == _msg['round'] && msg['round'] != null:
+        _ready = msg['ready'] as bool? ?? _ready;
+        return true;
+      case 'end':
+        return true;
+    }
+    return false;
   }
 
   void _onMessage(Map<String, dynamic> msg) {
     setState(() {
-      if (msg['type'] == 'ready_state') {
-        _players = List<Map<String, dynamic>>.from(msg['players'] as List);
+      if (msg['type'] == 'connection') {
+        _status = switch (msg['status']) {
+          'offline' => 'Sem conexão. Reconectando...',
+          'host' => 'Aguardando o anfitrião voltar...',
+          _ => null,
+        };
         return;
       }
+      if (msg['type'] == 'error') _status = null;
+      if (msg['type'] == 'ready_state') {
+        _players = List<Map<String, dynamic>>.from(msg['players'] as List);
+        _ready = msg['ready'] as bool? ?? _ready;
+        return;
+      }
+      if (_resumed(msg)) return;
       _msg = msg;
       _ticker?.cancel();
       if (msg['type'] == 'result') _ready = false;
       if (msg['type'] == 'round') {
         _facts = List<Map<String, dynamic>>.from(msg['facts'] as List);
-        _left = _total = msg['seconds'] as int;
-        _sent = false;
+        _left = msg['seconds'] as int;
+        _total = msg['total'] as int? ?? _left;
+        _sent = msg['answered'] == true;
         _ready = false;
         _players = [];
         _clock
@@ -217,11 +259,12 @@ class _GamePageState extends State<GamePage> {
     if (_sent) return;
     _sent = true;
     _ticker?.cancel();
-    widget.session.link.send({
+    _answer = {
       'type': 'answer',
       'order': [for (final f in _facts) f['id'] as int],
       'ms': _clock.elapsedMilliseconds,
-    });
+    };
+    widget.session.link.send(_answer!);
     setState(() {});
   }
 
@@ -232,6 +275,7 @@ class _GamePageState extends State<GamePage> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _sub?.cancel();
     _ticker?.cancel();
     super.dispose();
@@ -253,7 +297,19 @@ class _GamePageState extends State<GamePage> {
         }),
       ),
       body: SafeArea(
-        child: switch (_msg['type']) {
+        child: Column(children: [
+          if (_status != null)
+            Container(
+              width: double.infinity,
+              color: orange,
+              padding: const EdgeInsets.all(8),
+              child: Text(_status!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+          Expanded(
+            child: switch (_msg['type']) {
           'round' => _round(),
           'result' => _result(),
           'end' => Confetti(
@@ -271,7 +327,9 @@ class _GamePageState extends State<GamePage> {
               Panel(children: [Text('${_msg['message']}')]),
             ]),
           _ => _lobby(),
-        },
+            },
+          ),
+        ]),
       ),
     );
   }
@@ -430,7 +488,7 @@ class _GamePageState extends State<GamePage> {
           child: FactCard(
             position: i + 1,
             text: '${_year(f['year'] as int)} · ${f['text']}\n'
-                'Sua resposta: ${_myPosition(f['text'])}º',
+                '${_mine(f['text'])}',
             // Verde se você colocou este fato na posição certa.
             color: _hit(i, f['text']) ? green : red,
             trailing: Icon(
@@ -457,11 +515,18 @@ class _GamePageState extends State<GamePage> {
     return _msg['points'] == correct.length ? Confetti(child: screen) : screen;
   }
 
-  bool _hit(int i, Object? text) => i < _facts.length && _facts[i]['text'] == text;
+  /// Fatos na ordem que o anfitrião recebeu de você.
+  List<Object?> get _sentOrder => _msg.containsKey('mine')
+      ? (_msg['mine'] as List? ?? const [])
+      : [for (final f in _facts) f['text']];
 
-  /// Posição em que você colocou o fato. `_facts` guarda a ordem enviada.
-  int _myPosition(Object? text) =>
-      _facts.indexWhere((f) => f['text'] == text) + 1;
+  bool _hit(int i, Object? text) =>
+      i < _sentOrder.length && _sentOrder[i] == text;
+
+  String _mine(Object? text) {
+    final position = _sentOrder.indexOf(text) + 1;
+    return position == 0 ? 'Sem resposta' : 'Sua resposta: $positionº';
+  }
 
   String _year(int year) => year < 0 ? '${-year} a.C.' : '$year';
 
