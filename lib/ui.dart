@@ -181,55 +181,102 @@ class FactCard extends StatelessWidget {
       required this.position,
       required this.text,
       required this.color,
-      required this.trailing});
+      required this.trailing,
+      this.fill = false});
+
+  /// Ocupa a altura que receber, diminuindo a letra se for preciso.
+  final bool fill;
   final int position;
   final String text;
   final Color color;
   final Widget trailing;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Material(
-          elevation: 5,
-          shadowColor: Colors.black54,
-          borderRadius: BorderRadius.circular(18),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  colors: [color, Color.lerp(color, Colors.white, 0.25)!]),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                CircleAvatar(
-                  backgroundColor: Colors.white,
-                  foregroundColor: color,
-                  child: Text('$position',
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w700)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(text,
-                      style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600)),
-                ),
-                const SizedBox(width: 8),
-                trailing,
-              ]),
-            ),
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+        fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: fill ? 3 : 5),
+      child: Material(
+        elevation: fill ? 3 : 5,
+        shadowColor: Colors.black54,
+        borderRadius: BorderRadius.circular(fill ? 14 : 18),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+                colors: [color, Color.lerp(color, Colors.white, 0.25)!]),
+          ),
+          child: Padding(
+            padding: fill
+                ? const EdgeInsets.symmetric(horizontal: 10, vertical: 2)
+                : const EdgeInsets.all(12),
+            child: Row(children: [
+              CircleAvatar(
+                radius: fill ? 14 : 20,
+                backgroundColor: Colors.white,
+                foregroundColor: color,
+                child: Text('$position',
+                    style: TextStyle(
+                        fontSize: fill ? 15 : 18,
+                        fontWeight: FontWeight.w700)),
+              ),
+              SizedBox(width: fill ? 8 : 12),
+              Expanded(
+                child: fill
+                    ? _FitText(text, style: style)
+                    : Text(text, style: style),
+              ),
+              const SizedBox(width: 8),
+              trailing,
+            ]),
           ),
         ),
-      );
+      ),
+    );
+  }
+}
+
+/// Texto que usa a maior letra (até a do estilo) que couber no espaço.
+class _FitText extends StatelessWidget {
+  const _FitText(this.text, {required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) {
+        final base = DefaultTextStyle.of(context).style.merge(style);
+        final scaler = MediaQuery.textScalerOf(context);
+        var size = style.fontSize!;
+        while (size > 10) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: base.copyWith(fontSize: size)),
+            textDirection: TextDirection.ltr,
+            textScaler: scaler,
+          )..layout(maxWidth: box.maxWidth);
+          final height = painter.height;
+          painter.dispose();
+          if (height <= box.maxHeight) break;
+          size -= 0.5;
+        }
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Text(text,
+              style: base.copyWith(fontSize: size),
+              overflow: TextOverflow.fade),
+        );
+      });
 }
 
 /// Cronômetro grande, que muda de cor quando o tempo está acabando.
 class Countdown extends StatelessWidget {
-  const Countdown({super.key, required this.left, required this.total});
+  const Countdown(
+      {super.key,
+      required this.left,
+      required this.total,
+      this.compact = false});
+  final bool compact;
   final int left;
   final int total;
 
@@ -237,18 +284,20 @@ class Countdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = left <= 10 ? const Color(0xFFFF5252) : yellow;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, compact ? 4 : 8),
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.timer, color: color, size: 36),
+          Icon(Icons.timer, color: color, size: compact ? 22 : 36),
           const SizedBox(width: 8),
           Text('${left}s',
               style: TextStyle(
-                  fontSize: 40, fontWeight: FontWeight.w900, color: color)),
+                  fontSize: compact ? 24 : 40,
+                  fontWeight: FontWeight.w900,
+                  color: color)),
         ]),
         LinearProgressIndicator(
           value: left / total,
-          minHeight: 10,
+          minHeight: compact ? 6 : 10,
           borderRadius: BorderRadius.circular(8),
           color: color,
           backgroundColor: Colors.white24,

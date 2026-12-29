@@ -237,10 +237,14 @@ class _GamePageState extends State<GamePage> {
     super.dispose();
   }
 
+  /// Telas baixas (celular com as barras do navegador) pedem menos enfeite.
+  bool get _compact => MediaQuery.sizeOf(context).height < 700;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: _compact ? 44 : null,
         title: Text(switch (_msg['type']) {
           'round' => 'Rodada ${_msg['round']}/${_msg['rounds']}',
           'result' => 'Resultado',
@@ -317,7 +321,10 @@ class _GamePageState extends State<GamePage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Column(children: [
-            Countdown(left: _left < 0 ? 0 : _left, total: _total),
+            Countdown(
+                left: _left < 0 ? 0 : _left,
+                total: _total,
+                compact: _compact),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
@@ -325,44 +332,27 @@ class _GamePageState extends State<GamePage> {
                     ? 'Resposta enviada! Aguardando os outros...'
                     : 'Arraste: mais antigo em cima, mais recente embaixo',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                    fontSize: _compact ? 12 : 14,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold),
               ),
             ),
             Expanded(
               child: AbsorbPointer(
                 absorbing: _sent,
-                child: ReorderableListView(
-                  padding: const EdgeInsets.all(8),
-                  buildDefaultDragHandles: false,
-                  proxyDecorator: (child, index, animation) =>
-                      Material(color: Colors.transparent, child: child),
-                  onReorder: (from, to) => setState(() {
-                    if (to > from) to--;
-                    _facts.insert(to, _facts.removeAt(from));
-                  }),
-                  children: [
-                    for (final (i, f) in _facts.indexed)
-                      ReorderableDragStartListener(
-                        key: ValueKey(f['id']),
-                        index: i,
-                        child: FactCard(
-                          position: i + 1,
-                          text: '${f['text']}',
-                          color: colorFor(f['id'] as int),
-                          trailing: const Icon(Icons.drag_indicator,
-                              color: Colors.white),
-                        ),
-                      ),
-                  ],
-                ),
+                child: LayoutBuilder(builder: (context, box) => _cards(box)),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(_compact ? 6 : 12),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
+                  style: _compact
+                      ? FilledButton.styleFrom(
+                          minimumSize: const Size(64, 44))
+                      : null,
                   onPressed: _sent ? null : _confirm,
                   icon: const Icon(Icons.check),
                   label: const Text('Confirmar'),
@@ -372,6 +362,56 @@ class _GamePageState extends State<GamePage> {
           ]),
         ),
       );
+
+  /// Divide a altura livre entre os fatos, para todos aparecerem sem rolar.
+  Widget _cards(BoxConstraints box) {
+    const padding = 6.0;
+    final share = (box.maxHeight - 2 * padding) / _facts.length;
+    // Só em telas minúsculas (celular deitado) a lista precisa rolar.
+    final scrolls = share < 40;
+    final height = share.clamp(40.0, 84.0);
+    return ReorderableListView(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: padding),
+      physics: scrolls ? null : const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      proxyDecorator: (child, index, animation) =>
+          Material(color: Colors.transparent, child: child),
+      onReorder: (from, to) => setState(() {
+        if (to > from) to--;
+        _facts.insert(to, _facts.removeAt(from));
+      }),
+      children: [
+        for (final (i, f) in _facts.indexed)
+          _dragArea(
+            key: ValueKey(f['id']),
+            index: i,
+            // Com rolagem, deslizar rola e segurar arrasta.
+            hold: scrolls,
+            child: SizedBox(
+              height: height,
+              child: FactCard(
+                fill: true,
+                position: i + 1,
+                text: '${f['text']}',
+                color: colorFor(f['id'] as int),
+                trailing:
+                    const Icon(Icons.drag_indicator, color: Colors.white),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _dragArea(
+          {required Key key,
+          required int index,
+          required bool hold,
+          required Widget child}) =>
+      hold
+          ? ReorderableDelayedDragStartListener(
+              key: key, index: index, child: child)
+          : ReorderableDragStartListener(key: key, index: index, child: child);
 
   Widget _result() {
     final correct = _msg['correct'] as List;

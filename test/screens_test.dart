@@ -67,6 +67,46 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // Larguras e alturas úteis de celulares, já sem as barras do navegador.
+  for (final size in const [
+    Size(320, 480),
+    Size(375, 550),
+    Size(390, 660),
+    Size(412, 800),
+  ]) {
+    testWidgets('os 6 fatos aparecem sem rolar em $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final link = _FakeLink();
+      await tester.pumpWidget(MaterialApp(
+        theme: appTheme,
+        home: GamePage(session: Session(link: link)),
+      ));
+      link.controller.add({
+        'type': 'round',
+        'round': 1,
+        'rounds': 3,
+        'seconds': 60,
+        'facts': [
+          for (var i = 0; i < 6; i++)
+            {'id': i, 'text': 'Um acontecimento histórico com nome longo $i'},
+        ],
+      });
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(FactCard), findsNWidgets(6));
+      final button = tester.getTopLeft(find.text('Confirmar')).dy;
+      for (final card in find.byType(FactCard).evaluate()) {
+        final box = card.renderObject! as RenderBox;
+        final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+        expect(bottom, lessThanOrEqualTo(button));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('ajuda abre na tela inicial', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;

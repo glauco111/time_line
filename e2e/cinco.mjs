@@ -171,6 +171,20 @@ try {
     const right = [...boards[0]].sort((a, b) => years.get(a) - years.get(b));
     // Ana e Bruno acertam tudo (Bruno demora mais), Carla troca os dois primeiros,
     // Diego confirma sem mexer, Elisa inverte (na rodada 1 deixa o tempo acabar).
+    if (round === 1) {
+      // Confere telas pequenas de celular no site de verdade.
+      const small = players[4];
+      for (const [width, height] of [[375, 550], [320, 480]]) {
+        await small.setViewportSize({ width, height });
+        await sleep(1500);
+        const cards = await order(small);
+        const visible = cards.filter((c) => c.y + c.h / 2 <= height);
+        check(visible.length === 6, `tela ${width}x${height}: ${visible.length} de 6 fatos visíveis`);
+        await shot(small, `08-tela-${width}x${height}`);
+      }
+      await small.setViewportSize({ width: 375, height: 550 });
+      await sleep(1000);
+    }
     const plans = [right, right, [right[1], right[0], ...right.slice(2)], null, [...right].reverse()];
     const points = [];
     for (const [i, p] of players.entries()) {
@@ -180,6 +194,7 @@ try {
       if (p.nick === 'Bruno') await sleep(5000);
       if (round === 1 && i === 0) await shot(p, '04-rodada');
       if (!(round === 1 && p.nick === 'Elisa')) await click(p, 'Confirmar');
+      if (round === 1 && p.nick === 'Elisa') await p.setViewportSize({ width: 420, height: 1200 });
     }
     if (round === 1) say('     esperando o tempo acabar para a Elisa...');
     for (const [i, p] of players.entries()) {
