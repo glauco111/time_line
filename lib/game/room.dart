@@ -37,7 +37,16 @@ class GameRoom {
           send(id, {'type': 'error', 'message': 'A partida já começou.'});
           return;
         }
-        _players.add(_Player(id, '${msg['name']}'));
+        final name = '${msg['name']}'.trim();
+        if (_players.any((p) => _same(p.name, name))) {
+          send(id, {
+            'type': 'error',
+            'message': 'Já existe um jogador chamado "$name" nesta sala. '
+                'Volte e escolha outro apelido.',
+          });
+          return;
+        }
+        _players.add(_Player(id, name));
         _broadcastReady();
       case 'ready':
         final p = _find(id);
@@ -105,6 +114,13 @@ class GameRoom {
   }
 
   void dispose() => _timer?.cancel();
+
+  /// Ignora maiúsculas e espaços repetidos: "Ana Maria" = "ana  maria".
+  bool _same(String a, String b) {
+    String key(String v) =>
+        v.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    return key(a) == key(b);
+  }
 
   _Player? _find(String id) {
     for (final p in _players) {

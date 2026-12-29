@@ -28,4 +28,14 @@ void main() {
     expect(last['a']!['points'], 6);
     room.dispose();
   });
+
+  test('apelido repetido é recusado', () {
+    final last = <String, Map<String, Object?>>{};
+    final room = GameRoom(rounds: 3, send: (id, msg) => last[id] = msg);
+    room.onMessage('a', {'type': 'join', 'name': 'Glauco'});
+    room.onMessage('b', {'type': 'join', 'name': ' glauco '});
+    expect(last['b']!['type'], 'error');
+    expect(last['a']!['players'], hasLength(1));
+    room.dispose();
+  });
 }
