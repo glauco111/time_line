@@ -348,7 +348,7 @@ const List<List<Fact>> cards = [
     (text: 'Primeira reunião da Liga das Nações', year: 1920),
   ],
   [
-    (text: 'Início da dinastia ptolomaica no Egito', year: -323),
+    (text: 'Ptolomeu I se proclama rei do Egito (c.)', year: -305),
     (text: 'Leif Erikson chega à América do Norte (c.)', year: 1000),
     (text: 'Queda da capital asteca', year: 1521),
     (text: 'Fundação da Universidade Harvard', year: 1636),
