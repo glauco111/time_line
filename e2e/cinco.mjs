@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const URL = 'https://glauco111.github.io/time_line/';
+const URL = 'https://quemveioprimeiro.com.br/';
 const OUT = 'resultado';
 fs.mkdirSync(OUT, { recursive: true });
 const years = new Map([...fs.readFileSync('lib/cards.dart', 'utf8')
